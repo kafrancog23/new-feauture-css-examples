@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>text-box-trim Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0f0f0f;
+            color: white;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: #1a1a1a;
+            border-radius: 10px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .intro {
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .intro h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        /* Visual problem demonstration */
+        .problem-demo {
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .problem-demo h2 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .visual-box {
+            background: #2a2a2a;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .visual-box h3 {
+            color: #4ade80;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        /* Espacio invisible visualizado */
+        .text-with-box {
+            position: relative;
+            display: inline-block;
+            font-size: 3rem;
+            font-weight: bold;
+            line-height: 1.2;
+        }
+
+        .text-box-container {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        /* Visualizar la caja de texto */
+        .show-box {
+            border: 3px solid #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .show-text-bounds {
+            border: 3px dashed #4ade80;
+            background: rgba(74, 222, 128, 0.1);
+        }
+
+        /* Medidas visuales */
+        .measurement {
+            position: absolute;
+            right: -80px;
+            font-size: 0.9rem;
+            color: #f59e0b;
+            font-family: monospace;
+        }
+
+        .measurement-top {
+            top: 0;
+        }
+
+        .measurement-bottom {
+            bottom: 0;
+        }
+
+        /* Grid de comparación */
+        .comparison-grid {
+            display: grid;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 900px) {
+            .comparison-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .comparison-item {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 3px solid;
+        }
+
+        .comparison-item.without {
+            border-color: #ef4444;
+        }
+
+        .comparison-item.with {
+            border-color: #4ade80;
+        }
+
+        .comparison-item h3 {
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .comparison-item.without h3 {
+            color: #ef4444;
+        }
+
+        .comparison-item.with h3 {
+            color: #4ade80;
+        }
+
+        .code-block {
+            background: #1a1a1a;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            line-height: 1.6;
+            margin: 1rem 0;
+        }
+
+        .code-keyword {
+            color: #f093fb;
+        }
+
+        .code-value {
+            color: #4ade80;
+        }
+
+        /* ============================================
+           DEMO 1: Botones
+           ============================================ */
+        
+        .demo-buttons {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            align-items: start;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .button-without {
+            padding: 16px 32px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            position: relative;
+            /* SIN text-box-trim - tiene espacio extra */
+        }
+
+        .button-with {
+            padding: 16px 32px;
+            background: linear-gradient(135deg, #4ade80, #10b981);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            position: relative;
+            /* Simulación de text-box-trim */
+            line-height: 1;
+        }
+
+        /* Visualizar padding */
+        .show-padding .button-without,
+        .show-padding .button-with {
+            outline: 2px dashed #f59e0b;
+            outline-offset: 0px;
+        }
+
+        .show-padding .button-without::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 16px;
+            background: #f59e0b;
+        }
+
+        .show-padding .button-without::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 16px;
+            background: #f59e0b;
+        }
+
+        /* ============================================
+           DEMO 2: Cards con títulos
+           ============================================ */
+        
+        .card-without {
+            background: #2a2a2a;
+            border-radius: 10px;
+            padding: 24px;
+            border: 2px solid #ef4444;
+        }
+
+        .card-without h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: white;
+            /* SIN trim - tiene espacio arriba */
+        }
+
+        .card-with {
+            background: #2a2a2a;
+            border-radius: 10px;
+            padding: 24px;
+            border: 2px solid #4ade80;
+        }
+
+        .card-with h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: white;
+            /* Simulación de trim */
+            margin-top: -0.25em;
+        }
+
+        /* ============================================
+           DEMO 3: Iconos + Texto
+           ============================================ */
+        
+        .icon-text-demo {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .icon-text {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 1rem 1.5rem;
+            background: #2a2a2a;
+            border-radius: 10px;
+        }
+
+        .icon-text.without {
+            border: 2px solid #ef4444;
+        }
+
+        .icon-text.with {
+            border: 2px solid #4ade80;
+        }
+
+        .icon {
+            width: 32px;
+            height: 32px;
+            background: #667eea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 1.2rem;
+        }
+
+        .icon-text span {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .icon-text.with span {
+            /* Simulación de trim */
+            line-height: 1;
+        }
+
+        /* ============================================
+           DEMO 4: Badges
+           ============================================ */
+        
+        .badges-demo {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .badge-without {
+            padding: 6px 12px;
+            background: #667eea;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            border: 2px solid #ef4444;
+        }
+
+        .badge-with {
+            padding: 6px 12px;
+            background: #4ade80;
+            color: #0f0f0f;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            border: 2px solid #4ade80;
+            line-height: 1;
+        }
+
+        /* ============================================
+           DEMO 5: Headings con bordes
+           ============================================ */
+        
+        .heading-demo {
+            padding: 2rem;
+        }
+
+        .heading-without {
+            font-size: 2rem;
+            font-weight: bold;
+            border-top: 3px solid #ef4444;
+            border-bottom: 3px solid #ef4444;
+            display: inline-block;
+            color: #ef4444;
+        }
+
+        .heading-with {
+            font-size: 2rem;
+            font-weight: bold;
+            border-top: 3px solid #4ade80;
+            border-bottom: 3px solid #4ade80;
+            display: inline-block;
+            color: #4ade80;
+            /* Simulación de trim */
+            line-height: 1;
+        }
+
+        /* Diagrama visual */
+        .diagram {
+            background: #2a2a2a;
+            padding: 2rem;
+            border-radius: 10px;
+            margin: 2rem 0;
+        }
+
+        .diagram h3 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .font-metrics {
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            line-height: 2;
+            text-align: center;
+            position: relative;
+        }
+
+        .metrics-line {
+            border-top: 2px dashed #667eea;
+            margin: 0.5rem 0;
+            position: relative;
+        }
+
+        .metrics-label {
+            position: absolute;
+            right: -120px;
+            top: -10px;
+            font-size: 0.8rem;
+            color: #667eea;
+        }
+
+        /* Interactive controls */
+        .controls {
+            background: #2a2a2a;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 0.5rem 1rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .control-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .control-btn.active {
+            background: #4ade80;
+        }
+
+        .info-box {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid #667eea;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+
+        .warning-box {
+            background: rgba(245, 158, 11, 0.1);
+            border: 2px solid #f59e0b;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+
+        .highlight-box {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid #667eea;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .highlight-box strong {
+            color: #667eea;
+            font-size: 1.2rem;
+        }
+
+        /* Measurement overlays */
+        .with-measurements {
+            position: relative;
+        }
+
+        .measurement-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            border: 2px dashed #f59e0b;
+        }
+
+        .measurement-line {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            background: #f59e0b;
+        }
+
+        .measurement-line.top {
+            top: 0;
+            height: 20%;
+        }
+
+        .measurement-line.bottom {
+            bottom: 0;
+            height: 20%;
+        }
+
+        .measurement-label-overlay {
+            position: absolute;
+            right: -60px;
+            font-size: 0.75rem;
+            color: #f59e0b;
+            font-family: monospace;
+            background: #1a1a1a;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        /* Browser support */
+        .browser-support {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 2rem;
+        }
+
+        .browser-support h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .browser-list {
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .browser-item {
+            padding: 0.8rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .alternatives {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 2rem 0;
+        }
+
+        .alternatives h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📐 text-box-trim</h1>
+        <p>Elimina el espacio invisible del texto</p>
+    </div>
+
+    <div class="intro">
+        <h2>🎯 El Problema Invisible</h2>
+        <p>
+            Las fuentes tienen <strong>espacio extra</strong> por encima y debajo del texto real 
+            (causado por line-height y métricas de la fuente). Esto hace que sea imposible alinear 
+            texto perfectamente con otros elementos.
+        </p>
+        <p style="margin-top: 0.5rem;">
+            <code>text-box-trim</code> elimina este espacio para una alineación pixel-perfect.
+        </p>
+    </div>
+
+    <!-- Visual problem -->
+    <div class="problem-demo">
+        <h2>👁️ Visualizando el Problema</h2>
+        
+        <div class="visual-box">
+            <h3>El texto tiene espacio invisible arriba y abajo:</h3>
+            <div class="text-box-container">
+                <div class="text-with-box show-box">
+                    Texto
+                </div>
+            </div>
+            <p style="text-align: center; opacity: 0.8; margin-top: 1rem;">
+                🔴 Caja roja = Espacio que ocupa realmente<br>
+                (Incluye espacio invisible arriba y abajo)
+            </p>
+        </div>
+
+        <div class="info-box">
+            <strong>💡 ¿Por qué existe este espacio?</strong><br>
+            Las fuentes necesitan espacio para ascenders (b, d, h) y descenders (g, p, q), 
+            más espacio adicional para legibilidad (leading). Pero cuando usas solo mayúsculas 
+            o texto corto, ese espacio extra queda vacío.
+        </div>
+    </div>
+
+    <!-- Diagram -->
+    <div class="diagram">
+        <h3>📏 Anatomía de una Fuente</h3>
+        <div style="max-width: 400px; margin: 0 auto; position: relative;">
+            <div style="text-align: center; color: #888; font-size: 0.9rem; margin-bottom: 0.5rem;">
+                Ascender space ← [espacio extra]
+            </div>
+            <div class="metrics-line"></div>
+            <div style="text-align: center; font-size: 2rem; font-weight: bold;">
+                Apgq
+            </div>
+            <div class="metrics-line"></div>
+            <div style="text-align: center; color: #888; font-size: 0.9rem; margin-top: 0.5rem;">
+                Descender space ← [espacio extra]
+            </div>
+        </div>
+        <p style="text-align: center; margin-top: 1rem; opacity: 0.8;">
+            <code>text-box-trim</code> elimina los espacios marcados
+        </p>
+    </div>
+
+    <!-- Demo 1: Buttons -->
+    <div class="problem-demo">
+        <h2>1️⃣ Botones con Padding</h2>
+        
+        <div class="comparison-grid">
+            <div class="comparison-item without">
+                <h3>❌ Sin text-box-trim</h3>
+                <p style="opacity: 0.8; margin-bottom: 1rem; text-align: center;">
+                    padding: 16px pero el espacio real es desigual
+                </p>
+                <div style="text-align: center;">
+                    <button class="button-without">Click me</button>
+                </div>
+                <div class="code-block">
+<span class="code-keyword">button</span> {
+  <span class="code-keyword">padding</span>: <span class="code-value">16px 32px</span>;
+  <span style="color: #888;">/* Padding no es 16px real
+     debido al espacio extra */</span>
+}
+                </div>
+                <p style="text-align: center; opacity: 0.8; font-size: 0.9rem; margin-top: 1rem;">
+                    ⚠️ El texto tiene ~3-4px extra arriba y abajo
+                </p>
+            </div>
+
+            <div class="comparison-item with">
+                <h3>✅ Con text-box-trim</h3>
+                <p style="opacity: 0.8; margin-bottom: 1rem; text-align: center;">
+                    padding: 16px = 16px reales, perfectamente simétrico
+                </p>
+                <div style="text-align: center;">
+                    <button class="button-with">Click me</button>
+                </div>
+                <div class="code-block">
+<span class="code-keyword">button</span> {
+  <span class="code-keyword">padding</span>: <span class="code-value">16px 32px</span>;
+  <span class="code-keyword">text-box-trim</span>: <span class="code-value">both</span>;
+  <span style="color: #888;">/* ✨ Padding exacto! */</span>
+}
+                </div>
+                <p style="text-align: center; opacity: 0.8; font-size: 0.9rem; margin-top: 1rem;">
+                    ✅ Sin espacio extra - alineación perfecta
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Demo 2: Cards -->
+    <div class="problem-demo">
+        <h2>2️⃣ Cards con Títulos</h2>
+        
+        <div class="comparison-grid">
+            <div class="comparison-item without">
+                <h3>❌ Sin text-box-trim</h3>
+                <div class="card-without">
+                    <h3>Card Title</h3>
+                    <p style="opacity: 0.8;">
+                        El título tiene espacio extra arriba que separa del borde del card.
+                    </p>
+                </div>
+                <p style="text-align: center; opacity: 0.8; font-size: 0.9rem; margin-top: 1rem;">
+                    ⚠️ Gap no deseado entre el borde y el título
+                </p>
+            </div>
+
+            <div class="comparison-item with">
+                <h3>✅ Con text-box-trim</h3>
+                <div class="card-with">
+                    <h3>Card Title</h3>
+                    <p style="opacity: 0.8;">
+                        El título está perfectamente alineado al borde superior del card.
+                    </p>
+                </div>
+                <p style="text-align: center; opacity: 0.8; font-size: 0.9rem; margin-top: 1rem;">
+                    ✅ Título alineado perfectamente al borde
+                </p>
+            </div>
+        </div>
+
+        <div class="code-block">
+<span class="code-keyword">.card-title</span> {
+  <span class="code-keyword">text-box-trim</span>: <span class="code-value">both</span>;
+  <span style="color: #888;">/* Elimina espacio arriba y abajo */</span>
+}
+        </div>
+    </div>
+
+    <!-- Demo 3: Icons -->
+    <div class="problem-demo">
+        <h2>3️⃣ Iconos + Texto</h2>
+        
+        <div class="comparison-grid">
+            <div class="comparison-item without">
+                <h3>❌ Sin text-box-trim</h3>
+                <div class="icon-text-demo">
+                    <div class="icon-text without">
+                        <div class="icon">🎨</div>
+                        <span>Design</span>
+                    </div>
+                    <div class="icon-text without">
+                        <div class="icon">💻</div>
+                        <span>Code</span>
+                    </div>
+                </div>
+                <p style="text-align: center; opacity: 0.8; font-size: 0.9rem;">
+                    ⚠️ Texto desalineado verticalmente con el icono
+                </p>
+            </div>
+
+            <div class="comparison-item with">
+                <h3>✅ Con text-box-trim</h3>
+                <div class="icon-text-demo">
+                    <div class="icon-text with">
+                        <div class="icon">🎨</div>
+                        <span>Design</span>
+                    </div>
+                    <div class="icon-text with">
+                        <div class="icon">💻</div>
+                        <span>Code</span>
+                    </div>
+                </div>
+                <p style="text-align: center; opacity: 0.8; font-size: 0.9rem;">
+                    ✅ Texto perfectamente centrado con el icono
+                </p>
+            </div>
+        </div>
+
+        <div class="code-block">
+<span class="code-keyword">.icon-text span</span> {
+  <span class="code-keyword">text-box-trim</span>: <span class="code-value">both</span>;
+  <span style="color: #888;">/* Alineación perfecta con iconos */</span>
+}
+        </div>
+    </div>
+
+    <!-- Demo 4: Badges -->
+    <div class="problem-demo">
+        <h2>4️⃣ Badges y Pills</h2>
+        
+        <div class="comparison-grid">
+            <div class="comparison-item without">
+                <h3>❌ Sin text-box-trim</h3>
+                <div class="badges-demo">
+                    <span class="badge-without">New</span>
+                    <span class="badge-without">Sale</span>
+                    <span class="badge-without">Hot</span>
+                </div>
+                <p style="text-align: center; opacity: 0.8; font-size: 0.9rem;">
+                    ⚠️ Padding vertical parece mayor que el horizontal
+                </p>
+            </div>
+
+            <div class="comparison-item with">
+                <h3>✅ Con text-box-trim</h3>
+                <div class="badges-demo">
+                    <span class="badge-with">New</span>
+                    <span class="badge-with">Sale</span>
+                    <span class="badge-with">Hot</span>
+                </div>
+                <p style="text-align: center; opacity: 0.8; font-size: 0.9rem;">
+                    ✅ Padding perfectamente simétrico
+                </p>
+            </div>
+        </div>
+
+        <div class="code-block">
+<span class="code-keyword">.badge</span> {
+  <span class="code-keyword">padding</span>: <span class="code-value">6px 12px</span>;
+  <span class="code-keyword">text-box-trim</span>: <span class="code-value">both</span>;
+  <span style="color: #888;">/* Padding real de 6px */</span>
+}
+        </div>
+    </div>
+
+    <!-- Demo 5: Borders -->
+    <div class="problem-demo">
+        <h2>5️⃣ Headings con Bordes</h2>
+        
+        <div class="comparison-grid">
+            <div class="comparison-item without">
+                <h3>❌ Sin text-box-trim</h3>
+                <div class="heading-demo">
+                    <h2 class="heading-without">Título</h2>
+                </div>
+                <p style="text-align: center; opacity: 0.8; font-size: 0.9rem;">
+                    ⚠️ Los bordes flotan separados del texto
+                </p>
+            </div>
+
+            <div class="comparison-item with">
+                <h3>✅ Con text-box-trim</h3>
+                <div class="heading-demo">
+                    <h2 class="heading-with">Título</h2>
+                </div>
+                <p style="text-align: center; opacity: 0.8; font-size: 0.9rem;">
+                    ✅ Los bordes están pegados al texto
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="highlight-box">
+        <strong>🎉 El impacto:</strong><br>
+        Diseños pixel-perfect sin hacks ni números mágicos
+    </div>
+
+    <!-- Syntax -->
+    <div class="problem-demo">
+        <h2>📝 Sintaxis Completa</h2>
+        
+        <div class="code-block">
+<span style="color: #888;">/* Valores disponibles */</span>
+<span class="code-keyword">text-box-trim</span>: <span class="code-value">none</span>;        <span style="color: #888;">/* Default */</span>
+<span class="code-keyword">text-box-trim</span>: <span class="code-value">trim-start</span>;  <span style="color: #888;">/* Solo arriba */</span>
+<span class="code-keyword">text-box-trim</span>: <span class="code-value">trim-end</span>;    <span style="color: #888;">/* Solo abajo */</span>
+<span class="code-keyword">text-box-trim</span>: <span class="code-value">trim-both</span>;   <span style="color: #888;">/* Arriba y abajo */</span>
+<span class="code-keyword">text-box-trim</span>: <span class="code-value">both</span>;        <span style="color: #888;">/* Alias de trim-both */</span>
+
+<span style="color: #888;">/* Combinado con text-box-edge */</span>
+<span class="code-keyword">h1</span> {
+  <span class="code-keyword">text-box-trim</span>: <span class="code-value">both</span>;
+  <span class="code-keyword">text-box-edge</span>: <span class="code-value">cap alphabetic</span>;
+  <span style="color: #888;">/* Recorta desde cap height hasta baseline */</span>
+}
+        </div>
+    </div>
+
+    <!-- Alternatives -->
+    <div class="alternatives">
+        <h3>🔧 Alternativas Actuales (mientras llega el soporte)</h3>
+        
+        <div class="code-block">
+<span style="color: #888;">/* Opción 1: Ajuste manual con margin negativo */</span>
+<span class="code-keyword">h1</span> {
+  <span class="code-keyword">margin-top</span>: <span class="code-value">-0.25em</span>;
+  <span class="code-keyword">margin-bottom</span>: <span class="code-value">-0.25em</span>;
+  <span style="color: #888;">/* Depende de la fuente */</span>
+}
+
+<span style="color: #888;">/* Opción 2: line-height = 1 (cuidado con multilínea) */</span>
+<span class="code-keyword">.button</span> {
+  <span class="code-keyword">line-height</span>: <span class="code-value">1</span>;
+  <span style="color: #888;">/* Solo funciona con texto de una línea */</span>
+}
+
+<span style="color: #888;">/* Opción 3: leading-trim (Safari experimental) */</span>
+<span class="code-keyword">h1</span> {
+  <span class="code-keyword">leading-trim</span>: <span class="code-value">both</span>;
+  <span style="color: #888;">/* Safari con flag */</span>
+}
+        </div>
+    </div>
+
+    <!-- Warning -->
+    <div class="warning-box">
+        <strong style="color: #f59e0b;">⚠️ Estado Actual:</strong><br>
+        <code>text-box-trim</code> está en la especificación CSS pero <strong>aún no está 
+        implementado en navegadores</strong>. Los demos en esta página usan simulaciones 
+        con técnicas alternativas (line-height, margins) para mostrar el concepto.
+    </div>
+
+    <!-- Browser support -->
+    <div class="browser-support">
+        <h3>🌐 Soporte de Navegadores</h3>
+        <div class="browser-list">
+            <div class="browser-item">
+                <span style="font-size: 1.5rem;">⏳</span>
+                <strong>Chrome</strong> - En especificación
+            </div>
+            <div class="browser-item">
+                <span style="font-size: 1.5rem;">⏳</span>
+                <strong>Safari</strong> - En especificación (leading-trim experimental)
+            </div>
+            <div class="browser-item">
+                <span style="font-size: 1.5rem;">⏳</span>
+                <strong>Firefox</strong> - En especificación
+            </div>
+            <div class="browser-item">
+                <span style="font-size: 1.5rem;">⏳</span>
+                <strong>Edge</strong> - En especificación
+            </div>
+        </div>
+        <p style="margin-top: 1rem; opacity: 0.8; font-size: 0.9rem;">
+            💡 <strong>Futuro cercano:</strong> Esta funcionalidad llegará pronto a los navegadores.
+            Mientras tanto, usa las alternativas mencionadas arriba.
+        </p>
+    </div>
+
+    <script>
+        setTimeout(() => {
+            alert('📐 text-box-trim\n\n' +
+                  '🎯 EL PROBLEMA:\n\n' +
+                  'El texto tiene espacio invisible\n' +
+                  'arriba y abajo (por line-height y\n' +
+                  'métricas de la fuente).\n\n' +
+                  'Esto hace IMPOSIBLE:\n' +
+                  '❌ Padding exacto en botones\n' +
+                  '❌ Alinear texto con iconos\n' +
+                  '❌ Títulos pegados a bordes\n' +
+                  '❌ Badges simétricos\n\n' +
+                  '✅ LA SOLUCIÓN:\n\n' +
+                  'text-box-trim: both;\n' +
+                  'Elimina el espacio extra!\n\n' +
+                  '👀 Compara los demos:\n' +
+                  'Rojo = con espacio extra\n' +
+                  'Verde = sin espacio extra\n\n' +
+                  '⚠️ Nota: Aún no disponible,\n' +
+                  'pero llegará pronto!');
+        }, 1000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle del Producto</title>
+    <style>
+        /* 🔥 LA MISMA MAGIA */
+        @view-transition {
+            navigation: auto;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f0f0f;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            background: #667eea;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            z-index: 100;
+            transition: transform 0.2s;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 6rem 2rem 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .product-image-large {
+            width: 100%;
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12rem;
+        }
+
+        /* Mismo nombre de transición que en la galería */
+        .product-1 { view-transition-name: product-img-1; }
+        .product-2 { view-transition-name: product-img-2; }
+        .product-3 { view-transition-name: product-img-3; }
+        .product-4 { view-transition-name: product-img-4; }
+
+        .product-details {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            view-transition-name: main-title;
+        }
+
+        .price {
+            font-size: 2.5rem;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 2rem;
+        }
+
+        .description {
+            line-height: 1.8;
+            color: #ccc;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .features {
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+        }
+
+        .features h3 {
+            margin-bottom: 1rem;
+            color: #667eea;
+        }
+
+        .features ul {
+            list-style: none;
+        }
+
+        .features li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .features li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .buy-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.2rem 3rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+
+        .buy-btn:hover {
+            transform: scale(1.02);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .product-image-large {
+                font-size: 8rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+
+        .comparison-note {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #667eea;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            max-width: 300px;
+        }
+    </style>
+</head>
+<body>
+    <a href="galeria.html" class="back-btn">← Volver a la galería</a>
+
+    <div class="container">
+        <div class="product-image-large product-1" id="productImage">
+            🎧
+        </div>
+
+        <div class="product-details">
+            <h1 id="productName">Auriculares Pro</h1>
+            <div class="price" id="productPrice">$299</div>
+            
+            <p class="description">
+                Experimenta audio de calidad profesional con cancelación de ruido activa 
+                y batería de hasta 30 horas. Diseñados para los amantes de la música 
+                que no comprometen la calidad.
+            </p>
+
+            <div class="features">
+                <h3>🎯 Características destacadas</h3>
+                <ul>
+                    <li>Cancelación de ruido activa premium</li>
+                    <li>Batería de 30 horas de duración</li>
+                    <li>Audio Hi-Res con drivers de 40mm</li>
+                    <li>Bluetooth 5.3 multipunto</li>
+                    <li>Construcción premium de aluminio</li>
+                </ul>
+            </div>
+
+            <button class="buy-btn">🛒 Agregar al carrito</button>
+        </div>
+    </div>
+
+    <div class="comparison-note">
+        <strong>🎬 ¿Viste eso?</strong><br>
+        La imagen se "expandió" desde la miniatura. 
+        Sin View Transitions sería un flash blanco abrupto.
+    </div>
+
+    <script>
+        // Detectar qué producto es por la URL
+        const params = new URLSearchParams(window.location.search);
+        const productId = params.get('id') || '1';
+
+        const products = {
+            '1': { emoji: '🎧', name: 'Auriculares Pro', price: '$299', class: 'product-1' },
+            '2': { emoji: '⌚', name: 'Smartwatch Elite', price: '$499', class: 'product-2' },
+            '3': { emoji: '📱', name: 'Smartphone Ultra', price: '$899', class: 'product-3' },
+            '4': { emoji: '💻', name: 'Laptop Gaming', price: '$1,499', class: 'product-4' }
+        };
+
+        const product = products[productId];
+        
+        // Actualizar contenido
+        document.getElementById('productImage').textContent = product.emoji;
+        document.getElementById('productImage').className = 'product-image-large ' + product.class;
+        document.getElementById('productName').textContent = product.name;
+        document.getElementById('productPrice').textContent = product.price;
+        document.title = product.name + ' - Detalle';
+    </script>
+</body>
+</html>

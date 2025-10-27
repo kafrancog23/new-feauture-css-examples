@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Queries vs Container Queries</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0f0f0f;
+            color: white;
+            padding: 1rem;
+        }
+
+        .header {
+            background: #1a1a1a;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .explanation {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .explanation h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .explanation-grid {
+            display: grid;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .exp-box {
+            background: #1a1a1a;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .exp-box.media {
+            border-left: 4px solid #f093fb;
+        }
+
+        .exp-box.container {
+            border-left: 4px solid #4ade80;
+        }
+
+        .exp-box h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .exp-box.media h3 {
+            color: #f093fb;
+        }
+
+        .exp-box.container h3 {
+            color: #4ade80;
+        }
+
+        /* 🔥 MEDIA QUERY - Para el LAYOUT MACRO (estructura de la página) */
+        .page-layout {
+            display: grid;
+            gap: 1rem;
+            /* Mobile first: todo en columna */
+            grid-template-columns: 1fr;
+            grid-template-areas:
+                "main"
+                "sidebar";
+        }
+
+        /* MEDIA QUERY: Cuando la PANTALLA es grande, cambia el layout macro */
+        @media (min-width: 768px) {
+            .page-layout {
+                /* Escritorio: main + sidebar */
+                grid-template-columns: 2fr 1fr;
+                grid-template-areas: "main sidebar";
+            }
+        }
+
+        .main-content {
+            grid-area: main;
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+
+        .sidebar {
+            grid-area: sidebar;
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: #667eea;
+        }
+
+        /* 🎯 CONTAINER QUERY - Para los COMPONENTES (micro layouts) */
+        .cards-container {
+            container-name: cards;
+            container-type: inline-size;
+        }
+
+        .sidebar-cards-container {
+            container-name: sidebar-cards;
+            container-type: inline-size;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .card-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .card-image {
+            width: 100%;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .card-info h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .card-info p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .card-label {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.3rem 0.6rem;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 0.5rem;
+        }
+
+        /* CONTAINER QUERY para las tarjetas del MAIN */
+        /* Cuando el contenedor tiene más de 500px, layout horizontal */
+        @container cards (min-width: 500px) {
+            .card {
+                background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            }
+            
+            .card-content {
+                flex-direction: row;
+                align-items: center;
+            }
+            
+            .card-image {
+                width: 150px;
+                height: 150px;
+                flex-shrink: 0;
+            }
+            
+            .card-label::after {
+                content: " - Layout Horizontal";
+            }
+        }
+
+        /* CONTAINER QUERY para las tarjetas del SIDEBAR */
+        /* El sidebar es más estrecho, así que las tarjetas siempre serán verticales */
+        /* Pero aún así podemos hacer ajustes menores */
+        @container sidebar-cards (min-width: 250px) {
+            .card {
+                background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            }
+            
+            .card-label::after {
+                content: " - Sidebar Amplio";
+            }
+        }
+
+        /* Status indicators */
+        .status-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1a1a1a;
+            border: 2px solid #667eea;
+            padding: 1rem;
+            border-radius: 10px;
+            min-width: 250px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            font-size: 0.85rem;
+        }
+
+        .status-panel h4 {
+            color: #667eea;
+            margin-bottom: 0.8rem;
+            font-size: 1rem;
+        }
+
+        .status-item {
+            padding: 0.5rem;
+            margin: 0.3rem 0;
+            border-radius: 5px;
+            background: #2a2a2a;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .status-item.active {
+            background: #667eea;
+            animation: pulse 0.5s ease;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #666;
+            flex-shrink: 0;
+        }
+
+        .status-item.active .dot {
+            background: #4ade80;
+            box-shadow: 0 0 8px #4ade80;
+        }
+
+        .media-indicator {
+            border-left: 3px solid #f093fb;
+        }
+
+        .container-indicator {
+            border-left: 3px solid #4ade80;
+        }
+
+        @media (max-width: 767px) {
+            .explanation-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .explanation-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .resize-hint {
+            background: #2a2a2a;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px dashed #667eea;
+            margin-bottom: 1rem;
+            animation: blink 2s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎯 Media Queries vs Container Queries</h1>
+        <p>Un ejemplo real de cómo conviven juntos</p>
+    </div>
+
+    <div class="resize-hint">
+        ↔️ <strong>Cambia el tamaño de tu ventana del navegador</strong> para ver todo en acción ↔️
+    </div>
+
+    <div class="explanation">
+        <h2>📚 ¿Cuándo usar cada uno?</h2>
+        <div class="explanation-grid">
+            <div class="exp-box media">
+                <h3>🌍 MEDIA QUERIES</h3>
+                <p><strong>Para:</strong> Layout macro / Estructura de página</p>
+                <p><strong>Pregunta:</strong> "¿La PANTALLA es grande o pequeña?"</p>
+                <p><strong>Ejemplo:</strong></p>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                    <li>Mobile: 1 columna</li>
+                    <li>Desktop: Main + Sidebar</li>
+                    <li>Header responsive</li>
+                    <li>Navegación</li>
+                </ul>
+            </div>
+
+            <div class="exp-box container">
+                <h3>📦 CONTAINER QUERIES</h3>
+                <p><strong>Para:</strong> Componentes reutilizables</p>
+                <p><strong>Pregunta:</strong> "¿Mi CONTENEDOR tiene espacio?"</p>
+                <p><strong>Ejemplo:</strong></p>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                    <li>Tarjetas de producto</li>
+                    <li>Widgets del dashboard</li>
+                    <li>Cards que van en cualquier lado</li>
+                    <li>Componentes reutilizables</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Layout controlado por MEDIA QUERY -->
+    <div class="page-layout">
+        <!-- MAIN CONTENT -->
+        <div class="main-content">
+            <h2 class="section-title">📰 Contenido Principal</h2>
+            <p style="margin-bottom: 1rem; opacity: 0.8;">
+                Este contenido principal está en un contenedor AMPLIO. 
+                Las tarjetas aquí tienen más espacio para expandirse horizontalmente.
+            </p>
+            
+            <!-- Container Query aplicado aquí -->
+            <div class="cards-container">
+                <div class="card">
+                    <div class="card-label">🎯 Main Card</div>
+                    <div class="card-content">
+                        <div class="card-image">🎨</div>
+                        <div class="card-info">
+                            <h4>Producto Premium</h4>
+                            <p>Esta tarjeta usa Container Query. Se adapta al espacio del contenedor MAIN, no al viewport.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label">🎯 Main Card</div>
+                    <div class="card-content">
+                        <div class="card-image">🎧</div>
+                        <div class="card-info">
+                            <h4>Auriculares Pro</h4>
+                            <p>En pantallas grandes, estas tarjetas se ponen horizontales porque su CONTENEDOR es amplio.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label">🎯 Main Card</div>
+                    <div class="card-content">
+                        <div class="card-image">💻</div>
+                        <div class="card-info">
+                            <h4>Laptop Gaming</h4>
+                            <p>Mismo componente, diferentes estilos según el contenedor. ¡Reutilizable!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <h2 class="section-title">⭐ Sidebar</h2>
+            <p style="margin-bottom: 1rem; opacity: 0.8; font-size: 0.9rem;">
+                El sidebar es más ESTRECHO. Las mismas tarjetas aquí se quedan verticales 
+                porque su contenedor no tiene suficiente espacio.
+            </p>
+            
+            <!-- Container Query aplicado aquí también -->
+            <div class="sidebar-cards-container">
+                <div class="card">
+                    <div class="card-label">📍 Sidebar Card</div>
+                    <div class="card-content">
+                        <div class="card-image">⌚</div>
+                        <div class="card-info">
+                            <h4>Smartwatch</h4>
+                            <p>Misma tarjeta, pero en un contenedor estrecho, se queda vertical.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label">📍 Sidebar Card</div>
+                    <div class="card-content">
+                        <div class="card-image">📱</div>
+                        <div class="card-info">
+                            <h4>Smartphone</h4>
+                            <p>Container Queries al rescate: adapta al CONTEXTO.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel de estado -->
+    <div class="status-panel">
+        <h4>🔍 Estado Actual</h4>
+        
+        <div class="status-item media-indicator" id="status-mobile">
+            <span class="dot"></span>
+            <span>Media: Mobile (&lt;768px)</span>
+        </div>
+        
+        <div class="status-item media-indicator" id="status-desktop">
+            <span class="dot"></span>
+            <span>Media: Desktop (≥768px)</span>
+        </div>
+        
+        <hr style="margin: 0.8rem 0; border-color: #2a2a2a;">
+        
+        <div class="status-item container-indicator" id="status-main-narrow">
+            <span class="dot"></span>
+            <span>Main: Estrecho (&lt;500px)</span>
+        </div>
+        
+        <div class="status-item container-indicator" id="status-main-wide">
+            <span class="dot"></span>
+            <span>Main: Amplio (≥500px)</span>
+        </div>
+    </div>
+
+    <script>
+        // Detectar media queries
+        function updateMediaQuery() {
+            const isDesktop = window.matchMedia('(min-width: 768px)').matches;
+            
+            document.getElementById('status-mobile').classList.toggle('active', !isDesktop);
+            document.getElementById('status-desktop').classList.toggle('active', isDesktop);
+        }
+
+        // Detectar container queries para el main
+        const mainContainer = document.querySelector('.cards-container');
+        const resizeObserver = new ResizeObserver(entries => {
+            for (let entry of entries) {
+                const width = entry.contentRect.width;
+                const isWide = width >= 500;
+                
+                document.getElementById('status-main-narrow').classList.toggle('active', !isWide);
+                document.getElementById('status-main-wide').classList.toggle('active', isWide);
+            }
+        });
+
+        resizeObserver.observe(mainContainer);
+
+        // Actualizar al cargar y al redimensionar
+        updateMediaQuery();
+        window.addEventListener('resize', updateMediaQuery);
+
+        // Notificación inicial
+        setTimeout(() => {
+            alert('🎯 OBSERVA:\n\n' +
+                  '1️⃣ Media Query controla: Main + Sidebar layout\n' +
+                  '2️⃣ Container Queries controlan: Cada tarjeta individualmente\n\n' +
+                  '🔄 Cambia el tamaño de la ventana y observa:\n' +
+                  '- El LAYOUT cambia (media query)\n' +
+                  '- Las TARJETAS se adaptan a su contenedor (container query)\n\n' +
+                  '¡Trabajan JUNTOS! 🤝');
+        }, 1000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS @property Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0f0f0f;
+            color: white;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .intro {
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .intro h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .syntax-table {
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            overflow-x: auto;
+        }
+
+        .syntax-table h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        th {
+            background: #2a2a2a;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: #2a2a2a;
+        }
+
+        code {
+            background: #667eea;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .comparison-grid {
+            display: grid;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 900px) {
+            .comparison-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .demo-box {
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 3px solid;
+        }
+
+        .demo-box.without {
+            border-color: #ef4444;
+        }
+
+        .demo-box.with {
+            border-color: #4ade80;
+        }
+
+        .demo-box h3 {
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .demo-box.without h3 {
+            color: #ef4444;
+        }
+
+        .demo-box.with h3 {
+            color: #4ade80;
+        }
+
+        .code-block {
+            background: #2a2a2a;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .code-comment {
+            color: #888;
+        }
+
+        /* ============================================
+           SIN @property - NO se puede animar
+           ============================================ */
+        
+        .box-without {
+            --gradient-start: #667eea;
+            --gradient-end: #764ba2;
+            
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(45deg, var(--gradient-start), var(--gradient-end));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 1rem;
+            
+            /* Intentamos animar pero NO funciona */
+            transition: all 1s ease;
+        }
+
+        .box-without:hover {
+            --gradient-start: #f093fb;
+            --gradient-end: #f5576c;
+            /* ❌ El gradiente NO se anima, cambia abruptamente */
+        }
+
+        /* ============================================
+           CON @property - SÍ se puede animar!
+           ============================================ */
+        
+        /* Definimos la propiedad personalizada con tipo */
+        @property --animated-gradient-start {
+            syntax: '<color>';
+            inherits: false;
+            initial-value: #667eea;
+        }
+
+        @property --animated-gradient-end {
+            syntax: '<color>';
+            inherits: false;
+            initial-value: #764ba2;
+        }
+
+        .box-with {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(45deg, var(--animated-gradient-start), var(--animated-gradient-end));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 1rem;
+            
+            /* Ahora SÍ funciona la animación */
+            transition: --animated-gradient-start 1s ease, 
+                        --animated-gradient-end 1s ease;
+        }
+
+        .box-with:hover {
+            --animated-gradient-start: #f093fb;
+            --animated-gradient-end: #f5576c;
+            /* ✅ El gradiente se anima SUAVEMENTE! */
+        }
+
+        /* ============================================
+           EJEMPLO AVANZADO: Gradiente rotativo
+           ============================================ */
+        
+        @property --gradient-angle {
+            syntax: '<angle>';
+            inherits: false;
+            initial-value: 0deg;
+        }
+
+        .rotating-gradient {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(var(--gradient-angle), #667eea, #f093fb, #4ade80, #667eea);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: --gradient-angle 2s ease;
+        }
+
+        .rotating-gradient:hover {
+            --gradient-angle: 360deg;
+        }
+
+        /* ============================================
+           EJEMPLO: Número animado
+           ============================================ */
+        
+        @property --number {
+            syntax: '<integer>';
+            inherits: false;
+            initial-value: 0;
+        }
+
+        .counter {
+            width: 100%;
+            height: 150px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: --number 3s ease;
+            margin-bottom: 1rem;
+        }
+
+        .counter::before {
+            content: counter(number);
+            counter-reset: number var(--number);
+            font-size: 3rem;
+            font-weight: bold;
+        }
+
+        .counter::after {
+            content: 'Usuarios';
+            font-size: 1rem;
+            opacity: 0.8;
+            margin-top: 0.5rem;
+        }
+
+        .counter:hover {
+            --number: 1000;
+        }
+
+        /* ============================================
+           EJEMPLO: Border animado
+           ============================================ */
+        
+        @property --border-angle {
+            syntax: '<angle>';
+            inherits: false;
+            initial-value: 0deg;
+        }
+
+        .animated-border {
+            width: 100%;
+            height: 150px;
+            border: 5px solid transparent;
+            border-radius: 10px;
+            background: 
+                linear-gradient(#1a1a1a, #1a1a1a) padding-box,
+                linear-gradient(var(--border-angle), #667eea, #f093fb, #4ade80, #667eea) border-box;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: --border-angle 2s ease;
+        }
+
+        .animated-border:hover {
+            --border-angle: 360deg;
+        }
+
+        .notice {
+            background: rgba(239, 68, 68, 0.1);
+            border: 2px solid #ef4444;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .notice strong {
+            color: #ef4444;
+        }
+
+        .success {
+            background: rgba(74, 222, 128, 0.1);
+            border: 2px solid #4ade80;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .success strong {
+            color: #4ade80;
+        }
+
+        .examples-section {
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .examples-section h3 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+        }
+
+        .example-item {
+            margin-bottom: 2rem;
+        }
+
+        .example-item h4 {
+            color: #4ade80;
+            margin-bottom: 1rem;
+        }
+
+        .hint {
+            text-align: center;
+            background: #2a2a2a;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border: 2px dashed #667eea;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* Glow effect */
+        @property --glow-color {
+            syntax: '<color>';
+            inherits: false;
+            initial-value: rgba(102, 126, 234, 0);
+        }
+
+        .glow-box {
+            width: 100%;
+            height: 150px;
+            background: #2a2a2a;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 50px var(--glow-color);
+            transition: --glow-color 0.5s ease;
+        }
+
+        .glow-box:hover {
+            --glow-color: rgba(102, 126, 234, 1);
+        }
+
+        .real-world {
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 2rem;
+        }
+
+        .real-world h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .use-cases {
+            display: grid;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .use-case {
+            background: #2a2a2a;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #4ade80;
+        }
+
+        .use-case strong {
+            color: #4ade80;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎯 CSS @property</h1>
+        <p>Variables CSS con superpoderes: tipadas y animables</p>
+    </div>
+
+    <div class="intro">
+        <h2>💡 ¿Qué es @property?</h2>
+        <p>
+            <strong>@property</strong> te permite definir variables CSS con un <strong>tipo específico</strong> 
+            (color, número, longitud, etc.), lo que habilita animaciones imposibles con variables normales.
+        </p>
+        <p style="margin-top: 0.5rem;">
+            ⚡ El superpoder principal: <strong>¡Puedes animar gradientes!</strong>
+        </p>
+    </div>
+
+    <!-- Syntax table -->
+    <div class="syntax-table">
+        <h3>📚 Tipos disponibles (syntax)</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Tipo</th>
+                    <th>Ejemplo</th>
+                    <th>Uso</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>&lt;color&gt;</code></td>
+                    <td>red, #fff, rgba()</td>
+                    <td>Colores, gradientes animados</td>
+                </tr>
+                <tr>
+                    <td><code>&lt;length&gt;</code></td>
+                    <td>10px, 2rem, 50%</td>
+                    <td>Tamaños, espaciados</td>
+                </tr>
+                <tr>
+                    <td><code>&lt;number&gt;</code></td>
+                    <td>42, 3.14, -10</td>
+                    <td>Números, contadores</td>
+                </tr>
+                <tr>
+                    <td><code>&lt;integer&gt;</code></td>
+                    <td>1, 100, -5</td>
+                    <td>Contadores, índices</td>
+                </tr>
+                <tr>
+                    <td><code>&lt;percentage&gt;</code></td>
+                    <td>50%, 100%</td>
+                    <td>Porcentajes</td>
+                </tr>
+                <tr>
+                    <td><code>&lt;angle&gt;</code></td>
+                    <td>45deg, 1turn</td>
+                    <td>Rotaciones, gradientes</td>
+                </tr>
+                <tr>
+                    <td><code>&lt;time&gt;</code></td>
+                    <td>1s, 500ms</td>
+                    <td>Duraciones</td>
+                </tr>
+                <tr>
+                    <td><code>*</code></td>
+                    <td>Cualquier valor</td>
+                    <td>Variables normales</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="hint">
+        👆 <strong>PASA EL CURSOR</strong> sobre las cajas para ver las animaciones 👆
+    </div>
+
+    <!-- Main comparison -->
+    <div class="comparison-grid">
+        <!-- WITHOUT @property -->
+        <div class="demo-box without">
+            <h3>❌ Variables CSS Normales</h3>
+            
+            <div class="code-block">
+<span class="code-comment">/* Variable sin tipo */</span>
+:root {
+  --gradient-start: #667eea;
+}
+
+.box {
+  background: linear-gradient(
+    var(--gradient-start), 
+    blue
+  );
+  <span class="code-comment">/* ❌ Intentamos animar */</span>
+  transition: all 1s;
+}
+
+.box:hover {
+  --gradient-start: pink;
+  <span class="code-comment">/* ❌ Cambia ABRUPTAMENTE */</span>
+}
+            </div>
+
+            <div class="box-without">
+                🖱️ Pasa el cursor aquí
+            </div>
+
+            <div class="notice">
+                <strong>❌ Problema:</strong> El gradiente cambia de golpe, sin transición suave. 
+                CSS no sabe cómo interpolar entre los colores.
+            </div>
+        </div>
+
+        <!-- WITH @property -->
+        <div class="demo-box with">
+            <h3>✅ Con @property (Tipada)</h3>
+            
+            <div class="code-block">
+<span class="code-comment">/* Variable CON tipo */</span>
+@property --gradient-start {
+  syntax: '&lt;color&gt;'; <span class="code-comment">/* ✅ Es un COLOR */</span>
+  inherits: false;
+  initial-value: #667eea;
+}
+
+.box {
+  background: linear-gradient(
+    var(--gradient-start),
+    blue
+  );
+  <span class="code-comment">/* ✅ Ahora SÍ funciona */</span>
+  transition: --gradient-start 1s;
+}
+
+.box:hover {
+  --gradient-start: pink;
+  <span class="code-comment">/* ✅ Se anima SUAVEMENTE! */</span>
+}
+            </div>
+
+            <div class="box-with">
+                🖱️ Pasa el cursor aquí
+            </div>
+
+            <div class="success">
+                <strong>✅ Perfecto:</strong> El gradiente se anima suavemente. 
+                CSS sabe que es un color y puede interpolarlo correctamente.
+            </div>
+        </div>
+    </div>
+
+    <!-- Advanced examples -->
+    <div class="examples-section">
+        <h3>🎨 Ejemplos Avanzados</h3>
+
+        <div class="example-item">
+            <h4>1️⃣ Gradiente Rotativo (360°)</h4>
+            <div class="code-block">
+@property --gradient-angle {
+  syntax: '&lt;angle&gt;';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.box {
+  background: linear-gradient(
+    var(--gradient-angle),
+    #667eea, #f093fb, #4ade80
+  );
+  transition: --gradient-angle 2s;
+}
+
+.box:hover {
+  --gradient-angle: 360deg; <span class="code-comment">/* ¡ROTA! */</span>
+}
+            </div>
+            <div class="rotating-gradient">
+                🌈 Gradiente que rota
+            </div>
+        </div>
+
+        <div class="example-item">
+            <h4>2️⃣ Contador Animado</h4>
+            <div class="code-block">
+@property --number {
+  syntax: '&lt;integer&gt;';
+  inherits: false;
+  initial-value: 0;
+}
+
+.counter::before {
+  content: counter(number);
+  counter-reset: number var(--number);
+}
+
+.counter {
+  transition: --number 3s;
+}
+
+.counter:hover {
+  --number: 1000; <span class="code-comment">/* 0 → 1000 animado! */</span>
+}
+            </div>
+            <div class="counter"></div>
+        </div>
+
+        <div class="example-item">
+            <h4>3️⃣ Borde con Gradiente Animado</h4>
+            <div class="code-block">
+@property --border-angle {
+  syntax: '&lt;angle&gt;';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.box {
+  border: 5px solid transparent;
+  background: 
+    linear-gradient(#000, #000) padding-box,
+    linear-gradient(
+      var(--border-angle),
+      #667eea, #f093fb, #4ade80
+    ) border-box;
+  transition: --border-angle 2s;
+}
+            </div>
+            <div class="animated-border">
+                🎨 Borde arcoíris
+            </div>
+        </div>
+
+        <div class="example-item">
+            <h4>4️⃣ Efecto Glow Animado</h4>
+            <div class="code-block">
+@property --glow-color {
+  syntax: '&lt;color&gt;';
+  inherits: false;
+  initial-value: rgba(102, 126, 234, 0);
+}
+
+.box {
+  box-shadow: 0 0 50px var(--glow-color);
+  transition: --glow-color 0.5s;
+}
+
+.box:hover {
+  --glow-color: rgba(102, 126, 234, 1);
+}
+            </div>
+            <div class="glow-box">
+                ✨ Resplandor animado
+            </div>
+        </div>
+    </div>
+
+    <!-- Real world use cases -->
+    <div class="real-world">
+        <h3>💼 Casos de Uso Reales</h3>
+        <div class="use-cases">
+            <div class="use-case">
+                <strong>🎨 Temas dinámicos:</strong> Animar transiciones entre temas claro/oscuro suavemente
+            </div>
+            <div class="use-case">
+                <strong>📊 Dashboards:</strong> Contadores que se incrementan visualmente
+            </div>
+            <div class="use-case">
+                <strong>🎮 Juegos:</strong> Barras de progreso con colores animados
+            </div>
+            <div class="use-case">
+                <strong>🌈 Botones premium:</strong> Efectos de hover con gradientes suaves
+            </div>
+            <div class="use-case">
+                <strong>✨ Landing pages:</strong> Fondos con gradientes animados
+            </div>
+            <div class="use-case">
+                <strong>🔥 Elementos destacados:</strong> Bordes y glows animados
+            </div>
+        </div>
+    </div>
+
+    <script>
+        setTimeout(() => {
+            alert('🎯 DEMO INTERACTIVO\n\n' +
+                  '👀 Pasa el cursor sobre las cajas y observa:\n\n' +
+                  '❌ IZQUIERDA (variables normales):\n' +
+                  '   - Gradiente cambia ABRUPTAMENTE\n' +
+                  '   - No hay transición suave\n\n' +
+                  '✅ DERECHA (@property):\n' +
+                  '   - Gradiente se anima SUAVEMENTE\n' +
+                  '   - Transición fluida de colores\n\n' +
+                  '📚 Más abajo verás ejemplos avanzados:\n' +
+                  '   - Gradientes rotativos\n' +
+                  '   - Contadores animados\n' +
+                  '   - Bordes con degradados\n' +
+                  '   - Efectos glow\n\n' +
+                  '¡Pruébalos todos!');
+        }, 1000);
+    </script>
+</body>
+</html>

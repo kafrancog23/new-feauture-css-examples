@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntersectionObserver vs view() - Comparación</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0f0f0f;
+            color: white;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: #1a1a1a;
+            border-radius: 10px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .intro {
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .intro h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .comparison-container {
+            display: grid;
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        @media (min-width: 1200px) {
+            .comparison-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .side {
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 10px;
+            border: 3px solid;
+        }
+
+        .side.js-side {
+            border-color: #ef4444;
+        }
+
+        .side.css-side {
+            border-color: #4ade80;
+        }
+
+        .side h2 {
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            text-align: center;
+        }
+
+        .side.js-side h2 {
+            color: #ef4444;
+        }
+
+        .side.css-side h2 {
+            color: #4ade80;
+        }
+
+        .code-section {
+            margin-bottom: 2rem;
+        }
+
+        .code-section h3 {
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .code-block {
+            background: #2a2a2a;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .code-comment {
+            color: #888;
+        }
+
+        .code-keyword {
+            color: #f093fb;
+        }
+
+        .code-value {
+            color: #4ade80;
+        }
+
+        .code-string {
+            color: #4facfe;
+        }
+
+        .line-count {
+            background: rgba(239, 68, 68, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .line-count.good {
+            background: rgba(74, 222, 128, 0.2);
+        }
+
+        /* Demo boxes - IntersectionObserver version */
+        .demo-boxes {
+            margin-top: 2rem;
+        }
+
+        .demo-boxes h3 {
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .scroll-hint {
+            text-align: center;
+            background: #2a2a2a;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border: 2px dashed #667eea;
+        }
+
+        /* JS version */
+        .box-js {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+            
+            /* Estado inicial */
+            opacity: 0;
+            transform: translateY(50px) scale(0.8);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .box-js.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* CSS version con view() */
+        .box-css {
+            background: linear-gradient(135deg, #4ade80, #10b981);
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+            
+            /* Animación con view() */
+            animation: fade-in-view linear;
+            animation-timeline: view();
+            animation-range: entry 0% cover 40%;
+        }
+
+        @keyframes fade-in-view {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Spacer para tener más scroll */
+        .spacer {
+            height: 50vh;
+        }
+
+        .stats-grid {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .stat-box {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-box .number {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-box.bad .number {
+            color: #ef4444;
+        }
+
+        .stat-box.good .number {
+            color: #4ade80;
+        }
+
+        .stat-box .label {
+            opacity: 0.8;
+        }
+
+        .pros-cons {
+            display: grid;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .pros-cons {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .pros, .cons {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+
+        .pros {
+            border-left: 4px solid #4ade80;
+        }
+
+        .cons {
+            border-left: 4px solid #ef4444;
+        }
+
+        .pros h3 {
+            color: #4ade80;
+            margin-bottom: 1rem;
+        }
+
+        .cons h3 {
+            color: #ef4444;
+            margin-bottom: 1rem;
+        }
+
+        .pros ul, .cons ul {
+            list-style: none;
+        }
+
+        .pros li::before {
+            content: "✅ ";
+        }
+
+        .cons li::before {
+            content: "❌ ";
+        }
+
+        .pros li, .cons li {
+            margin-bottom: 0.5rem;
+        }
+
+        .when-to-use {
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .when-to-use h2 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .use-case-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        @media (min-width: 768px) {
+            .use-case-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .use-case {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+
+        .use-case.js-use {
+            border-left: 4px solid #ef4444;
+        }
+
+        .use-case.css-use {
+            border-left: 4px solid #4ade80;
+        }
+
+        .use-case h3 {
+            margin-bottom: 1rem;
+        }
+
+        .use-case.js-use h3 {
+            color: #ef4444;
+        }
+
+        .use-case.css-use h3 {
+            color: #4ade80;
+        }
+
+        .use-case ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .use-case li {
+            margin-bottom: 0.5rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .use-case li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+        }
+
+        .highlight-box {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid #667eea;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .highlight-box strong {
+            color: #667eea;
+            font-size: 1.2rem;
+        }
+
+        .browser-support {
+            background: #2a2a2a;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .browser-support strong {
+            color: #f59e0b;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>⚔️ IntersectionObserver vs view()</h1>
+        <p>La batalla del código verboso vs. simple</p>
+    </div>
+
+    <div class="intro">
+        <h2>🎯 El Desafío</h2>
+        <p>
+            Queremos que elementos aparezcan gradualmente cuando entran en el viewport.
+            Antes necesitábamos <strong>IntersectionObserver</strong> + JavaScript.
+            Ahora podemos hacerlo con <strong>view()</strong> en CSS puro.
+        </p>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="stats-grid">
+        <div class="stat-box bad">
+            <div class="number">~25</div>
+            <div class="label">Líneas con JS</div>
+        </div>
+        <div class="stat-box good">
+            <div class="number">~10</div>
+            <div class="label">Líneas con CSS</div>
+        </div>
+        <div class="stat-box bad">
+            <div class="number">JavaScript</div>
+            <div class="label">Lenguaje requerido</div>
+        </div>
+        <div class="stat-box good">
+            <div class="number">Solo CSS</div>
+            <div class="label">Lenguaje requerido</div>
+        </div>
+    </div>
+
+    <!-- Comparación de código -->
+    <div class="comparison-container">
+        <!-- Lado JavaScript -->
+        <div class="side js-side">
+            <h2>❌ Con IntersectionObserver (JavaScript)</h2>
+            
+            <div class="line-count">
+                📊 Total: ~25 líneas de código
+            </div>
+
+            <div class="code-section">
+                <h3>JavaScript (obligatorio):</h3>
+                <div class="code-block">
+<span class="code-comment">// 1. Crear el observer</span>
+<span class="code-keyword">const</span> observer = <span class="code-keyword">new</span> IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    <span class="code-comment">// 2. Verificar si está visible</span>
+    <span class="code-keyword">if</span> (entry.isIntersecting) {
+      <span class="code-comment">// 3. Agregar clase</span>
+      entry.target.classList.add(<span class="code-string">'visible'</span>);
+    } <span class="code-keyword">else</span> {
+      <span class="code-comment">// 4. Remover clase (opcional)</span>
+      entry.target.classList.remove(<span class="code-string">'visible'</span>);
+    }
+  });
+}, {
+  threshold: 0.5, <span class="code-comment">// 50% visible</span>
+  rootMargin: <span class="code-string">'0px'</span>
+});
+
+<span class="code-comment">// 5. Observar cada elemento</span>
+<span class="code-keyword">const</span> elements = document.querySelectorAll(<span class="code-string">'.box'</span>);
+elements.forEach(el => observer.observe(el));
+                </div>
+            </div>
+
+            <div class="code-section">
+                <h3>CSS (también necesario):</h3>
+                <div class="code-block">
+<span class="code-comment">/* Estado inicial */</span>
+<span class="code-keyword">.box</span> {
+  opacity: 0;
+  transform: translateY(50px);
+  transition: all 0.6s ease;
+}
+
+<span class="code-comment">/* Estado visible */</span>
+<span class="code-keyword">.box.visible</span> {
+  opacity: 1;
+  transform: translateY(0);
+}
+                </div>
+            </div>
+
+            <div class="pros-cons">
+                <div class="cons">
+                    <h3>❌ Desventajas</h3>
+                    <ul>
+                        <li>Mucho código</li>
+                        <li>Requiere JavaScript</li>
+                        <li>Más complejo de mantener</li>
+                        <li>Más fácil introducir bugs</li>
+                        <li>Callback overhead</li>
+                    </ul>
+                </div>
+                <div class="pros">
+                    <h3>✅ Ventajas</h3>
+                    <ul>
+                        <li>Control total</li>
+                        <li>Lógica compleja posible</li>
+                        <li>Callbacks disponibles</li>
+                        <li>Buen soporte navegadores</li>
+                        <li>Más casos de uso</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Demo boxes JS -->
+            <div class="demo-boxes">
+                <div class="scroll-hint">
+                    👇 Scrollea para ver las cajas aparecer 👇
+                </div>
+                <h3>🔴 Versión JavaScript</h3>
+                <div class="spacer"></div>
+                <div class="box-js">Caja 1 (JS)</div>
+                <div class="spacer"></div>
+                <div class="box-js">Caja 2 (JS)</div>
+                <div class="spacer"></div>
+                <div class="box-js">Caja 3 (JS)</div>
+                <div class="spacer"></div>
+            </div>
+        </div>
+
+        <!-- Lado CSS -->
+        <div class="side css-side">
+            <h2>✅ Con view() (CSS Puro)</h2>
+            
+            <div class="line-count good">
+                📊 Total: ~10 líneas de código
+            </div>
+
+            <div class="code-section">
+                <h3>JavaScript:</h3>
+                <div class="code-block">
+<span class="code-comment">// ¡No se necesita JavaScript! 🎉</span>
+                </div>
+            </div>
+
+            <div class="code-section">
+                <h3>CSS (todo lo que necesitas):</h3>
+                <div class="code-block">
+<span class="code-keyword">.box</span> {
+  <span class="code-comment">/* Define la animación */</span>
+  <span class="code-keyword">animation</span>: <span class="code-value">fade-in</span> linear;
+  <span class="code-keyword">animation-timeline</span>: <span class="code-value">view()</span>;
+  <span class="code-keyword">animation-range</span>: <span class="code-value">entry 0% cover 40%</span>;
+}
+
+<span class="code-comment">/* Los keyframes */</span>
+<span class="code-keyword">@keyframes</span> fade-in {
+  <span class="code-keyword">from</span> {
+    opacity: 0;
+    transform: translateY(50px) scale(0.8);
+  }
+  <span class="code-keyword">to</span> {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+                </div>
+            </div>
+
+            <div class="pros-cons">
+                <div class="pros">
+                    <h3>✅ Ventajas</h3>
+                    <ul>
+                        <li>Código simple y limpio</li>
+                        <li>Sin JavaScript</li>
+                        <li>Mejor performance (GPU)</li>
+                        <li>Más declarativo</li>
+                        <li>Menos bugs posibles</li>
+                    </ul>
+                </div>
+                <div class="cons">
+                    <h3>❌ Desventajas</h3>
+                    <ul>
+                        <li>Solo para animaciones</li>
+                        <li>Sin callbacks</li>
+                        <li>Menos control granular</li>
+                        <li>Soporte navegadores nuevo</li>
+                        <li>Menos casos de uso</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Demo boxes CSS -->
+            <div class="demo-boxes">
+                <div class="scroll-hint">
+                    👇 Scrollea para ver las cajas aparecer 👇
+                </div>
+                <h3>🟢 Versión CSS</h3>
+                <div class="spacer"></div>
+                <div class="box-css">Caja 1 (CSS)</div>
+                <div class="spacer"></div>
+                <div class="box-css">Caja 2 (CSS)</div>
+                <div class="spacer"></div>
+                <div class="box-css">Caja 3 (CSS)</div>
+                <div class="spacer"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Highlight -->
+    <div class="highlight-box">
+        <strong>🎯 Resultado:</strong> El mismo efecto visual, pero con view() usamos 60% menos código y sin JavaScript
+    </div>
+
+    <!-- Cuándo usar cada uno -->
+    <div class="when-to-use">
+        <h2>🤔 ¿Cuándo usar cada uno?</h2>
+        
+        <div class="use-case-grid">
+            <div class="use-case css-use">
+                <h3>✅ Usa view() para:</h3>
+                <ul>
+                    <li>Animaciones de entrada/salida</li>
+                    <li>Fade in al scrollear</li>
+                    <li>Slides, rotaciones, escalas</li>
+                    <li>Efectos visuales simples</li>
+                    <li>Performance crítica</li>
+                    <li>Parallax básico</li>
+                    <li>Reveal animations</li>
+                </ul>
+            </div>
+
+            <div class="use-case js-use">
+                <h3>✅ Usa IntersectionObserver para:</h3>
+                <ul>
+                    <li>Lazy loading de imágenes</li>
+                    <li>Infinite scroll</li>
+                    <li>Analytics (trackear vistas)</li>
+                    <li>Lógica de negocio compleja</li>
+                    <li>Necesitas callbacks</li>
+                    <li>Modificar DOM dinámicamente</li>
+                    <li>Cargar datos al scrollear</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="browser-support">
+            <strong>⚠️ Soporte de navegadores:</strong><br>
+            • IntersectionObserver: Excelente (95%+ navegadores)<br>
+            • view(): Nuevo - Chrome 115+, Edge 115+, Safari 17.5+ (desde 2023-2024)
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // Código de IntersectionObserver (lado izquierdo)
+        // ============================================
+        
+        // 1. Crear el observer
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                // 2. Verificar si está visible
+                if (entry.isIntersecting) {
+                    // 3. Agregar clase
+                    entry.target.classList.add('visible');
+                } else {
+                    // 4. Remover clase (opcional para repetir animación)
+                    entry.target.classList.remove('visible');
+                }
+            });
+        }, {
+            threshold: 0.5, // 50% visible
+            rootMargin: '0px'
+        });
+
+        // 5. Observar cada elemento
+        const boxesJS = document.querySelectorAll('.box-js');
+        boxesJS.forEach(box => observer.observe(box));
+
+        // Alert inicial
+        setTimeout(() => {
+            alert('⚔️ COMPARACIÓN DE CÓDIGO\n\n' +
+                  '🔴 IZQUIERDA (IntersectionObserver):\n' +
+                  '   ~25 líneas de código\n' +
+                  '   JavaScript obligatorio\n' +
+                  '   Más complejo\n\n' +
+                  '🟢 DERECHA (view()):\n' +
+                  '   ~10 líneas de código\n' +
+                  '   Solo CSS\n' +
+                  '   Más simple\n\n' +
+                  '👇 Scrollea para ver ambas versiones en acción\n' +
+                  '¡El resultado visual es idéntico!');
+        }, 1000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <title>color-scheme Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .intro {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid #667eea;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .intro h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .comparison-grid {
+            display: grid;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 900px) {
+            .comparison-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .demo-box {
+            border: 3px solid;
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+
+        .demo-box.without {
+            border-color: #ef4444;
+        }
+
+        .demo-box.with {
+            border-color: #4ade80;
+        }
+
+        .demo-box h3 {
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .demo-box.without h3 {
+            color: #ef4444;
+        }
+
+        .demo-box.with h3 {
+            color: #4ade80;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group input[type="date"],
+        .form-group input[type="time"],
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .checkbox-group input[type="checkbox"],
+        .checkbox-group input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .range-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .range-group input[type="range"] {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+        }
+
+        button {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+        }
+
+        /* ❌ SIN color-scheme */
+        .demo-box.without {
+            /* Forzamos tema oscuro pero SIN declarar color-scheme */
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .demo-box.without input,
+        .demo-box.without select,
+        .demo-box.without textarea {
+            /* Los inputs siguen siendo blancos por defecto */
+            background: white;
+            color: black;
+            border-color: #ccc;
+        }
+
+        .demo-box.without button {
+            background: #667eea;
+            color: white;
+        }
+
+        /* ✅ CON color-scheme */
+        .demo-box.with {
+            /* Declaramos que soportamos dark mode */
+            color-scheme: dark;
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .demo-box.with input,
+        .demo-box.with select,
+        .demo-box.with textarea {
+            /* El navegador los ajusta automáticamente a dark mode */
+            background: #2a2a2a;
+            color: white;
+            border-color: #444;
+        }
+
+        .demo-box.with button {
+            background: #4ade80;
+            color: black;
+        }
+
+        .code-example {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+        }
+
+        .code-example code {
+            color: #4ade80;
+        }
+
+        .notice {
+            background: rgba(239, 68, 68, 0.1);
+            border: 2px solid #ef4444;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .notice strong {
+            color: #ef4444;
+        }
+
+        .success {
+            background: rgba(74, 222, 128, 0.1);
+            border: 2px solid #4ade80;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .success strong {
+            color: #4ade80;
+        }
+
+        .theme-switcher {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #667eea;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            transition: transform 0.2s;
+        }
+
+        .theme-switcher:hover {
+            transform: scale(1.05);
+        }
+
+        /* Estilos para light mode */
+        body.light-mode {
+            background: #f5f5f5;
+            color: #1a1a1a;
+        }
+
+        body.light-mode .demo-box.without {
+            background: white;
+            color: #1a1a1a;
+        }
+
+        body.light-mode .demo-box.without input,
+        body.light-mode .demo-box.without select,
+        body.light-mode .demo-box.without textarea {
+            background: white;
+            color: black;
+            border-color: #ccc;
+        }
+
+        body.light-mode .demo-box.with {
+            color-scheme: light;
+            background: white;
+            color: #1a1a1a;
+        }
+
+        body.light-mode .demo-box.with input,
+        body.light-mode .demo-box.with select,
+        body.light-mode .demo-box.with textarea {
+            background: white;
+            color: black;
+            border-color: #ccc;
+        }
+
+        .scrollable-content {
+            height: 150px;
+            overflow-y: scroll;
+            background: rgba(0, 0, 0, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .info-panel {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid #667eea;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+
+        .info-panel h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .comparison-list {
+            display: grid;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .comparison-item {
+            padding: 0.5rem;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .comparison-item.bad {
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .comparison-item.good {
+            background: rgba(74, 222, 128, 0.1);
+        }
+    </style>
+</head>
+<body class="light-mode">
+    <button class="theme-switcher" onclick="toggleTheme()">
+        🌓 Cambiar Tema
+    </button>
+
+    <div class="header">
+        <h1>🎨 CSS color-scheme Property</h1>
+        <p>Haz que los controles nativos del navegador se adapten automáticamente</p>
+    </div>
+
+    <div class="intro">
+        <h2>💡 ¿Qué problema resuelve?</h2>
+        <p>
+            Cuando implementas dark mode con <code>@media (prefers-color-scheme: dark)</code>, 
+            cambias tus colores pero los controles del navegador (inputs, selects, scrollbars) 
+            siguen en tema claro, creando un contraste horrible.
+        </p>
+        <p style="margin-top: 0.5rem;">
+            <strong>color-scheme</strong> le dice al navegador: "Adapta TODO al tema que estoy usando" ✨
+        </p>
+    </div>
+
+    <div class="info-panel">
+        <h3>🔍 Lo que color-scheme afecta automáticamente:</h3>
+        <div class="comparison-list">
+            <div class="comparison-item good">✅ Inputs de texto, email, password, etc.</div>
+            <div class="comparison-item good">✅ Selects (dropdowns)</div>
+            <div class="comparison-item good">✅ Textareas</div>
+            <div class="comparison-item good">✅ Checkboxes y radio buttons</div>
+            <div class="comparison-item good">✅ Scrollbars</div>
+            <div class="comparison-item good">✅ Sliders (range inputs)</div>
+            <div class="comparison-item good">✅ Date y time pickers</div>
+        </div>
+    </div>
+
+    <div class="comparison-grid">
+        <!-- SIN color-scheme -->
+        <div class="demo-box without">
+            <h3>❌ SIN color-scheme</h3>
+            
+            <div class="code-example">
+<code>.dark-mode {
+  background: #1a1a1a;
+  color: white;
+  /* ❌ NO declara color-scheme */
+}</code>
+            </div>
+
+            <form>
+                <div class="form-group">
+                    <label>Nombre:</label>
+                    <input type="text" placeholder="Escribe aquí...">
+                </div>
+
+                <div class="form-group">
+                    <label>Email:</label>
+                    <input type="email" placeholder="email@ejemplo.com">
+                </div>
+
+                <div class="form-group">
+                    <label>País:</label>
+                    <select>
+                        <option>Selecciona...</option>
+                        <option>México</option>
+                        <option>Colombia</option>
+                        <option>España</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Fecha:</label>
+                    <input type="date">
+                </div>
+
+                <div class="form-group">
+                    <label>Hora:</label>
+                    <input type="time">
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="check1">
+                    <label for="check1">Acepto términos</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="radio" name="radio1" id="radio1">
+                    <label for="radio1">Opción A</label>
+                </div>
+
+                <div class="range-group">
+                    <label>Volumen:</label>
+                    <input type="range" min="0" max="100" value="50">
+                </div>
+
+                <div class="form-group">
+                    <label>Comentarios:</label>
+                    <textarea placeholder="Escribe tus comentarios..."></textarea>
+                </div>
+
+                <div class="scrollable-content">
+                    <p><strong>Contenido con scroll:</strong></p>
+                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                    <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
+                    <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.</p>
+                </div>
+
+                <button type="button">Enviar</button>
+            </form>
+
+            <div class="notice">
+                <strong>😬 Problema:</strong> Los inputs están en tema claro (blancos) 
+                mientras el fondo es oscuro. Se ve inconsistente y poco profesional.
+            </div>
+        </div>
+
+        <!-- CON color-scheme -->
+        <div class="demo-box with">
+            <h3>✅ CON color-scheme</h3>
+            
+            <div class="code-example">
+<code>.dark-mode {
+  background: #1a1a1a;
+  color: white;
+  color-scheme: dark; /* ✅ Magia! */
+}</code>
+            </div>
+
+            <form>
+                <div class="form-group">
+                    <label>Nombre:</label>
+                    <input type="text" placeholder="Escribe aquí...">
+                </div>
+
+                <div class="form-group">
+                    <label>Email:</label>
+                    <input type="email" placeholder="email@ejemplo.com">
+                </div>
+
+                <div class="form-group">
+                    <label>País:</label>
+                    <select>
+                        <option>Selecciona...</option>
+                        <option>México</option>
+                        <option>Colombia</option>
+                        <option>España</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Fecha:</label>
+                    <input type="date">
+                </div>
+
+                <div class="form-group">
+                    <label>Hora:</label>
+                    <input type="time">
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="check2">
+                    <label for="check2">Acepto términos</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="radio" name="radio2" id="radio2">
+                    <label for="radio2">Opción A</label>
+                </div>
+
+                <div class="range-group">
+                    <label>Volumen:</label>
+                    <input type="range" min="0" max="100" value="50">
+                </div>
+
+                <div class="form-group">
+                    <label>Comentarios:</label>
+                    <textarea placeholder="Escribe tus comentarios..."></textarea>
+                </div>
+
+                <div class="scrollable-content">
+                    <p><strong>Contenido con scroll:</strong></p>
+                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                    <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
+                    <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.</p>
+                </div>
+
+                <button type="button">Enviar</button>
+            </form>
+
+            <div class="success">
+                <strong>🎉 Perfecto:</strong> El navegador ajustó AUTOMÁTICAMENTE todos 
+                los controles al tema oscuro. Todo se ve consistente y profesional.
+            </div>
+        </div>
+    </div>
+
+    <!-- Implementación real -->
+    <div class="intro">
+        <h2>📝 Implementación Real</h2>
+        <div class="code-example" style="background: #2a2a2a; color: white;">
+<code style="color: #4ade80;">/* En HTML (recomendado para evitar flash) */</code>
+<code style="color: white;">&lt;meta name="color-scheme" content="light dark"&gt;</code>
+
+<code style="color: #4ade80; display: block; margin-top: 1rem;">/* En CSS */</code>
+<code style="color: white;">:root {
+  color-scheme: light dark; /* Soporta ambos */
+}
+
+/* Variables de color */
+:root {
+  --bg: white;
+  --text: black;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1a1a;
+    --text: white;
+  }
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}</code>
+        </div>
+    </div>
+
+    <script>
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            const isDark = !document.body.classList.contains('light-mode');
+            
+            if (isDark) {
+                alert('🌙 MODO OSCURO activado\n\n' +
+                      '👀 Observa:\n\n' +
+                      '❌ IZQUIERDA (sin color-scheme):\n' +
+                      '   - Inputs blancos en fondo oscuro\n' +
+                      '   - Scrollbar claro\n' +
+                      '   - Checkboxes/radios claros\n' +
+                      '   - Se ve mal 😬\n\n' +
+                      '✅ DERECHA (con color-scheme):\n' +
+                      '   - Inputs oscuros automáticamente\n' +
+                      '   - Scrollbar oscuro\n' +
+                      '   - Checkboxes/radios oscuros\n' +
+                      '   - Todo consistente! 🎉');
+            }
+        }
+
+        // Mensaje inicial
+        setTimeout(() => {
+            alert('🎯 DEMO INTERACTIVO\n\n' +
+                  '1️⃣ Haz clic en el botón "🌓 Cambiar Tema" arriba a la derecha\n\n' +
+                  '2️⃣ Observa la DIFERENCIA entre ambos lados:\n' +
+                  '   ❌ Izquierda: sin color-scheme\n' +
+                  '   ✅ Derecha: con color-scheme\n\n' +
+                  '3️⃣ Fíjate especialmente en:\n' +
+                  '   - Los inputs de texto\n' +
+                  '   - Los selects\n' +
+                  '   - Los scrollbars\n' +
+                  '   - Los checkboxes\n\n' +
+                  '¡Pruébalo ahora!');
+        }, 1000);
+    </script>
+</body>
+</html>

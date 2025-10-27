@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>:invalid vs :user-invalid Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0f0f0f;
+            color: white;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: #1a1a1a;
+            border-radius: 10px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .intro {
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .intro h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .comparison-container {
+            display: grid;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 1000px) {
+            .comparison-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .form-box {
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 10px;
+            border: 3px solid;
+        }
+
+        .form-box.old {
+            border-color: #ef4444;
+        }
+
+        .form-box.new {
+            border-color: #4ade80;
+        }
+
+        .form-box h2 {
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .form-box.old h2 {
+            color: #ef4444;
+        }
+
+        .form-box.new h2 {
+            color: #4ade80;
+        }
+
+        .ux-indicator {
+            text-align: center;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+        }
+
+        .ux-indicator.bad {
+            background: rgba(239, 68, 68, 0.2);
+            border: 2px solid #ef4444;
+            color: #ef4444;
+        }
+
+        .ux-indicator.good {
+            background: rgba(74, 222, 128, 0.2);
+            border: 2px solid #4ade80;
+            color: #4ade80;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #444;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            background: #2a2a2a;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* ============================================
+           FORMULARIO CON :invalid (AGRESIVO)
+           ============================================ */
+        
+        .form-old input:invalid,
+        .form-old textarea:invalid {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .form-old input:valid,
+        .form-old textarea:valid {
+            border-color: #4ade80;
+            background: rgba(74, 222, 128, 0.1);
+        }
+
+        /* ============================================
+           FORMULARIO CON :user-invalid (RESPETUOSO)
+           ============================================ */
+        
+        .form-new input:user-invalid,
+        .form-new textarea:user-invalid {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .form-new input:user-valid,
+        .form-new textarea:user-valid {
+            border-color: #4ade80;
+            background: rgba(74, 222, 128, 0.1);
+        }
+
+        /* Mensajes de error */
+        .error-message {
+            color: #ef4444;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .form-old input:invalid ~ .error-message,
+        .form-old textarea:invalid ~ .error-message {
+            display: block;
+        }
+
+        .form-new input:user-invalid ~ .error-message,
+        .form-new textarea:user-invalid ~ .error-message {
+            display: block;
+        }
+
+        /* Íconos de validación */
+        .form-group {
+            position: relative;
+        }
+
+        .validation-icon {
+            position: absolute;
+            right: 1rem;
+            top: 2.5rem;
+            font-size: 1.2rem;
+            display: none;
+        }
+
+        .form-old input:invalid ~ .validation-icon.invalid,
+        .form-old textarea:invalid ~ .validation-icon.invalid {
+            display: block;
+        }
+
+        .form-old input:valid ~ .validation-icon.valid,
+        .form-old textarea:valid ~ .validation-icon.valid {
+            display: block;
+        }
+
+        .form-new input:user-invalid ~ .validation-icon.invalid,
+        .form-new textarea:user-invalid ~ .validation-icon.invalid {
+            display: block;
+        }
+
+        .form-new input:user-valid ~ .validation-icon.valid,
+        .form-new textarea:user-valid ~ .validation-icon.valid {
+            display: block;
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            padding: 1rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button[type="submit"]:hover {
+            transform: scale(1.02);
+        }
+
+        .code-example {
+            background: #2a2a2a;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .code-comment {
+            color: #888;
+        }
+
+        .code-keyword {
+            color: #f093fb;
+        }
+
+        .code-value {
+            color: #4ade80;
+        }
+
+        .timeline {
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .timeline h2 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .timeline-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .timeline-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .timeline-item {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .timeline-item.bad {
+            border-left: 4px solid #ef4444;
+        }
+
+        .timeline-item.good {
+            border-left: 4px solid #4ade80;
+        }
+
+        .timeline-item h3 {
+            margin-bottom: 1rem;
+        }
+
+        .timeline-item.bad h3 {
+            color: #ef4444;
+        }
+
+        .timeline-item.good h3 {
+            color: #4ade80;
+        }
+
+        .timeline-step {
+            margin-bottom: 0.8rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .timeline-step::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        .comparison-table {
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            overflow-x: auto;
+        }
+
+        .comparison-table h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        th {
+            background: #2a2a2a;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: #2a2a2a;
+        }
+
+        .emoji {
+            font-size: 1.2rem;
+        }
+
+        .instructions {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid #667eea;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .instructions ol {
+            text-align: left;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .instructions li {
+            margin-bottom: 0.5rem;
+        }
+
+        .browser-support {
+            background: #2a2a2a;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .browser-support strong {
+            color: #f59e0b;
+        }
+
+        .refresh-hint {
+            text-align: center;
+            background: #2a2a2a;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+            border: 2px dashed #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>😤 vs 😌 :invalid vs :user-invalid</h1>
+        <p>La diferencia entre gritar y esperar pacientemente</p>
+    </div>
+
+    <div class="intro">
+        <h2>🎯 El Problema</h2>
+        <p>
+            <strong>:invalid</strong> muestra errores INMEDIATAMENTE, incluso antes de que el usuario empiece a escribir.
+            Es como tener a alguien gritándote "¡ESTÁS MAL!" antes de intentar nada.
+        </p>
+        <p style="margin-top: 0.5rem;">
+            <strong>:user-invalid</strong> espera a que interactúes con el campo antes de mostrar errores.
+            Es respetuoso y paciente. Solo te dice que algo está mal DESPUÉS de que lo intentaste.
+        </p>
+    </div>
+
+    <div class="instructions">
+        <h3>🧪 Prueba esto:</h3>
+        <ol>
+            <li><strong>Observa ambos formularios al cargar:</strong> ¿Cuál ya muestra errores?</li>
+            <li><strong>Haz clic en un campo y sal sin escribir:</strong> ¿Qué pasa?</li>
+            <li><strong>Escribe un email inválido y sal del campo:</strong> ¿Cuándo aparece el error?</li>
+            <li><strong>Corrige el email:</strong> ¿Cuándo desaparece el error?</li>
+        </ol>
+    </div>
+
+    <!-- Comparación de formularios -->
+    <div class="comparison-container">
+        <!-- Formulario con :invalid -->
+        <div class="form-box old">
+            <h2>❌ Con :invalid (Agresivo)</h2>
+            
+            <div class="ux-indicator bad">
+                😤 Muestra errores INMEDIATAMENTE
+            </div>
+
+            <div class="code-example">
+<span class="code-keyword">input:invalid</span> {
+  <span class="code-keyword">border-color</span>: <span class="code-value">red</span>;
+  <span class="code-comment">/* ❌ Rojo desde el inicio */</span>
+}
+            </div>
+
+            <form class="form-old" onsubmit="return false;">
+                <div class="form-group">
+                    <label for="email-old">Email (requerido):</label>
+                    <input 
+                        type="email" 
+                        id="email-old" 
+                        required
+                        placeholder="ejemplo@email.com"
+                    >
+                    <span class="validation-icon invalid">❌</span>
+                    <span class="validation-icon valid">✅</span>
+                    <div class="error-message">Por favor ingresa un email válido</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="name-old">Nombre (requerido):</label>
+                    <input 
+                        type="text" 
+                        id="name-old" 
+                        required
+                        minlength="3"
+                        placeholder="Tu nombre"
+                    >
+                    <span class="validation-icon invalid">❌</span>
+                    <span class="validation-icon valid">✅</span>
+                    <div class="error-message">El nombre debe tener al menos 3 caracteres</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="age-old">Edad (18-100):</label>
+                    <input 
+                        type="number" 
+                        id="age-old" 
+                        min="18"
+                        max="100"
+                        required
+                        placeholder="25"
+                    >
+                    <span class="validation-icon invalid">❌</span>
+                    <span class="validation-icon valid">✅</span>
+                    <div class="error-message">La edad debe estar entre 18 y 100</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="website-old">Sitio web:</label>
+                    <input 
+                        type="url" 
+                        id="website-old" 
+                        required
+                        placeholder="https://ejemplo.com"
+                    >
+                    <span class="validation-icon invalid">❌</span>
+                    <span class="validation-icon valid">✅</span>
+                    <div class="error-message">Ingresa una URL válida</div>
+                </div>
+
+                <button type="submit">Enviar</button>
+            </form>
+
+            <div style="margin-top: 1rem; padding: 1rem; background: rgba(239, 68, 68, 0.1); border-radius: 8px;">
+                <strong style="color: #ef4444;">Problema:</strong> Todos los campos ya están rojos antes de que intentes escribir. Mala UX 😤
+            </div>
+        </div>
+
+        <!-- Formulario con :user-invalid -->
+        <div class="form-box new">
+            <h2>✅ Con :user-invalid (Paciente)</h2>
+            
+            <div class="ux-indicator good">
+                😌 Espera a que interactúes
+            </div>
+
+            <div class="code-example">
+<span class="code-keyword">input:user-invalid</span> {
+  <span class="code-keyword">border-color</span>: <span class="code-value">red</span>;
+  <span class="code-comment">/* ✅ Solo rojo después de interactuar */</span>
+}
+            </div>
+
+            <form class="form-new" onsubmit="return false;">
+                <div class="form-group">
+                    <label for="email-new">Email (requerido):</label>
+                    <input 
+                        type="email" 
+                        id="email-new" 
+                        required
+                        placeholder="ejemplo@email.com"
+                    >
+                    <span class="validation-icon invalid">❌</span>
+                    <span class="validation-icon valid">✅</span>
+                    <div class="error-message">Por favor ingresa un email válido</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="name-new">Nombre (requerido):</label>
+                    <input 
+                        type="text" 
+                        id="name-new" 
+                        required
+                        minlength="3"
+                        placeholder="Tu nombre"
+                    >
+                    <span class="validation-icon invalid">❌</span>
+                    <span class="validation-icon valid">✅</span>
+                    <div class="error-message">El nombre debe tener al menos 3 caracteres</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="age-new">Edad (18-100):</label>
+                    <input 
+                        type="number" 
+                        id="age-new" 
+                        min="18"
+                        max="100"
+                        required
+                        placeholder="25"
+                    >
+                    <span class="validation-icon invalid">❌</span>
+                    <span class="validation-icon valid">✅</span>
+                    <div class="error-message">La edad debe estar entre 18 y 100</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="website-new">Sitio web:</label>
+                    <input 
+                        type="url" 
+                        id="website-new" 
+                        required
+                        placeholder="https://ejemplo.com"
+                    >
+                    <span class="validation-icon invalid">❌</span>
+                    <span class="validation-icon valid">✅</span>
+                    <div class="error-message">Ingresa una URL válida</div>
+                </div>
+
+                <button type="submit">Enviar</button>
+            </form>
+
+            <div style="margin-top: 1rem; padding: 1rem; background: rgba(74, 222, 128, 0.1); border-radius: 8px;">
+                <strong style="color: #4ade80;">Solución:</strong> Los campos solo muestran errores después de que interactúas con ellos. Mejor UX 😌
+            </div>
+        </div>
+    </div>
+
+    <!-- Timeline de eventos -->
+    <div class="timeline">
+        <h2>⏱️ Línea de tiempo: ¿Cuándo se activa cada uno?</h2>
+        
+        <div class="timeline-grid">
+            <div class="timeline-item bad">
+                <h3>❌ :invalid</h3>
+                <div class="timeline-step">Cargas la página → <strong style="color: #ef4444;">🔴 YA ESTÁ ROJO</strong></div>
+                <div class="timeline-step">Haces clic en el campo → <strong style="color: #ef4444;">🔴 Sigue rojo</strong></div>
+                <div class="timeline-step">Escribes algo inválido → <strong style="color: #ef4444;">🔴 Sigue rojo</strong></div>
+                <div class="timeline-step">Sales del campo → <strong style="color: #ef4444;">🔴 Sigue rojo</strong></div>
+                <div class="timeline-step">Corriges el valor → <strong style="color: #4ade80;">🟢 Verde</strong></div>
+            </div>
+
+            <div class="timeline-item good">
+                <h3>✅ :user-invalid</h3>
+                <div class="timeline-step">Cargas la página → <strong style="color: #888;">⚪ Normal</strong></div>
+                <div class="timeline-step">Haces clic en el campo → <strong style="color: #888;">⚪ Normal</strong></div>
+                <div class="timeline-step">Escribes algo inválido → <strong style="color: #888;">⚪ Normal</strong></div>
+                <div class="timeline-step">Sales del campo (blur) → <strong style="color: #ef4444;">🔴 AHORA sí rojo</strong></div>
+                <div class="timeline-step">Corriges el valor → <strong style="color: #4ade80;">🟢 Verde</strong></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla comparativa -->
+    <div class="comparison-table">
+        <h2>📊 Comparación Detallada</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Característica</th>
+                    <th>:invalid</th>
+                    <th>:user-invalid</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Se activa</strong></td>
+                    <td><span class="emoji">⚡</span> Inmediatamente</td>
+                    <td><span class="emoji">⏰</span> Después de interactuar</td>
+                </tr>
+                <tr>
+                    <td><strong>Al cargar página</strong></td>
+                    <td><span class="emoji">❌</span> Muestra errores</td>
+                    <td><span class="emoji">✅</span> Sin errores</td>
+                </tr>
+                <tr>
+                    <td><strong>Mientras escribes</strong></td>
+                    <td><span class="emoji">❌</span> Siempre muestra error si inválido</td>
+                    <td><span class="emoji">✅</span> Solo después del blur</td>
+                </tr>
+                <tr>
+                    <td><strong>UX</strong></td>
+                    <td><span class="emoji">😤</span> Agresiva</td>
+                    <td><span class="emoji">😌</span> Amigable</td>
+                </tr>
+                <tr>
+                    <td><strong>Casos de uso</strong></td>
+                    <td><span class="emoji">⚠️</span> Validación en tiempo real</td>
+                    <td><span class="emoji">📝</span> Formularios normales</td>
+                </tr>
+                <tr>
+                    <td><strong>Soporte navegadores</strong></td>
+                    <td><span class="emoji">✅</span> Excelente (100%)</td>
+                    <td><span class="emoji">🆕</span> Nuevo (Chrome 119+, 2023)</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="browser-support">
+            <strong>⚠️ Soporte actual:</strong><br>
+            :user-invalid funciona en Chrome 119+, Edge 119+, Safari 16.5+
+        </div>
+    </div>
+
+    <div class="refresh-hint">
+        🔄 Recarga la página para ver de nuevo cómo ambos formularios se ven al inicio
+    </div>
+
+    <script>
+        setTimeout(() => {
+            alert('🧪 EXPERIMENTO INTERACTIVO\n\n' +
+                  '👀 OBSERVA:\n\n' +
+                  '❌ IZQUIERDA (:invalid):\n' +
+                  '   - Ya hay campos rojos antes de tocar nada\n' +
+                  '   - Muestra errores inmediatamente\n' +
+                  '   - Agresivo y frustrante\n\n' +
+                  '✅ DERECHA (:user-invalid):\n' +
+                  '   - Todo se ve normal al inicio\n' +
+                  '   - Solo muestra errores DESPUÉS de interactuar\n' +
+                  '   - Respetuoso y paciente\n\n' +
+                  '🎯 PRUEBA:\n' +
+                  '1. Haz clic en un campo\n' +
+                  '2. Sal sin escribir nada (blur)\n' +
+                  '3. Observa cuándo aparece el error\n\n' +
+                  '¡La diferencia de UX es ENORME!');
+        }, 1000);
+    </script>
+</body>
+</html>

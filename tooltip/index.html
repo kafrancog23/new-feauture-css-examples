@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Anchor Positioning Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0f0f0f;
+            color: white;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: #1a1a1a;
+            border-radius: 10px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .intro {
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .intro h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .code-block {
+            background: #1a1a1a;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            line-height: 1.6;
+            margin: 1rem 0;
+        }
+
+        .code-keyword {
+            color: #f093fb;
+        }
+
+        .code-value {
+            color: #4ade80;
+        }
+
+        /* Comparison section */
+        .comparison-section {
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .comparison-section h2 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .comparison-grid {
+            display: grid;
+            gap: 2rem;
+        }
+
+        @media (min-width: 1000px) {
+            .comparison-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .comparison-box {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 3px solid;
+        }
+
+        .comparison-box.old {
+            border-color: #ef4444;
+        }
+
+        .comparison-box.new {
+            border-color: #4ade80;
+        }
+
+        .comparison-box h3 {
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .comparison-box.old h3 {
+            color: #ef4444;
+        }
+
+        .comparison-box.new h3 {
+            color: #4ade80;
+        }
+
+        /* Demo sections */
+        .demo-section {
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .demo-section h2 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .demo-section h3 {
+            color: #4ade80;
+            margin-bottom: 1rem;
+            margin-top: 2rem;
+        }
+
+        .demo-area {
+            background: #2a2a2a;
+            padding: 3rem;
+            border-radius: 10px;
+            min-height: 300px;
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Buttons for demos */
+        .demo-button {
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .demo-button:hover {
+            transform: scale(1.05);
+        }
+
+        /* ============================================
+           CSS ANCHOR POSITIONING
+           ============================================ */
+        
+        /* DEMO 1: Tooltip básico */
+        .anchor-tooltip-btn {
+            anchor-name: --tooltip-anchor;
+        }
+
+        .anchor-tooltip {
+            position: absolute;
+            position-anchor: --tooltip-anchor;
+            
+            /* Posición: debajo del botón, centrado */
+            top: anchor(bottom);
+            left: anchor(center);
+            translate: -50% 8px;
+            
+            /* Estilos */
+            background: #1a1a1a;
+            padding: 0.8rem 1.2rem;
+            border-radius: 8px;
+            white-space: nowrap;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            border: 2px solid #667eea;
+            
+            /* Animación */
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            
+            /* Flecha */
+            &::before {
+                content: '';
+                position: absolute;
+                bottom: 100%;
+                left: 50%;
+                translate: -50% 0;
+                border: 8px solid transparent;
+                border-bottom-color: #667eea;
+            }
+        }
+
+        .anchor-tooltip-btn:hover + .anchor-tooltip {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* DEMO 2: Posiciones múltiples */
+        .anchor-top { anchor-name: --anchor-top; }
+        .anchor-bottom { anchor-name: --anchor-bottom; }
+        .anchor-left { anchor-name: --anchor-left; }
+        .anchor-right { anchor-name: --anchor-right; }
+
+        .tooltip-top {
+            position: absolute;
+            position-anchor: --anchor-top;
+            bottom: anchor(top);
+            left: anchor(center);
+            translate: -50% -8px;
+        }
+
+        .tooltip-bottom {
+            position: absolute;
+            position-anchor: --anchor-bottom;
+            top: anchor(bottom);
+            left: anchor(center);
+            translate: -50% 8px;
+        }
+
+        .tooltip-left {
+            position: absolute;
+            position-anchor: --anchor-left;
+            right: anchor(left);
+            top: anchor(center);
+            translate: -8px -50%;
+        }
+
+        .tooltip-right {
+            position: absolute;
+            position-anchor: --anchor-right;
+            left: anchor(right);
+            top: anchor(center);
+            translate: 8px -50%;
+        }
+
+        .tooltip-positioned {
+            background: #1a1a1a;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            white-space: nowrap;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            border: 2px solid #4ade80;
+            font-size: 0.9rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .demo-button:hover + .tooltip-positioned {
+            opacity: 1;
+        }
+
+        /* DEMO 3: Dropdown menu */
+        .menu-anchor {
+            anchor-name: --menu-anchor;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            position-anchor: --menu-anchor;
+            
+            top: anchor(bottom);
+            left: anchor(left);
+            margin-top: 8px;
+            
+            background: #1a1a1a;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 0.5rem;
+            min-width: 200px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            
+            opacity: 0;
+            pointer-events: none;
+            scale: 0.95;
+            transition: opacity 0.3s, scale 0.3s;
+        }
+
+        .menu-anchor.active + .dropdown-menu {
+            opacity: 1;
+            pointer-events: auto;
+            scale: 1;
+        }
+
+        .menu-item {
+            padding: 0.8rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .menu-item:hover {
+            background: #667eea;
+        }
+
+        /* DEMO 4: Popover con ancla */
+        .popover-anchor {
+            anchor-name: --popover-anchor;
+        }
+
+        .anchored-popover {
+            position: absolute;
+            position-anchor: --popover-anchor;
+            
+            top: anchor(bottom);
+            left: anchor(center);
+            translate: -50% 12px;
+            
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(240, 147, 251, 0.4);
+            max-width: 300px;
+            
+            opacity: 0;
+            pointer-events: none;
+            scale: 0.9;
+            transition: opacity 0.3s, scale 0.3s;
+        }
+
+        .anchored-popover.show {
+            opacity: 1;
+            pointer-events: auto;
+            scale: 1;
+        }
+
+        .anchored-popover h4 {
+            margin-bottom: 0.5rem;
+        }
+
+        .anchored-popover button {
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+            background: white;
+            color: #f093fb;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* JavaScript fallback version */
+        .js-tooltip {
+            position: absolute;
+            background: #1a1a1a;
+            padding: 0.8rem 1.2rem;
+            border-radius: 8px;
+            white-space: nowrap;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            border: 2px solid #ef4444;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 1000;
+        }
+
+        .js-tooltip.show {
+            opacity: 1;
+        }
+
+        /* Info boxes */
+        .info-box {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid #667eea;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+
+        .warning-box {
+            background: rgba(245, 158, 11, 0.1);
+            border: 2px solid #f59e0b;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+
+        .highlight-box {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid #667eea;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .highlight-box strong {
+            color: #667eea;
+            font-size: 1.2rem;
+        }
+
+        /* Positions diagram */
+        .positions-diagram {
+            background: #2a2a2a;
+            padding: 3rem;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 2rem 0;
+            min-height: 400px;
+            position: relative;
+        }
+
+        .center-element {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            position: relative;
+            anchor-name: --center;
+        }
+
+        .position-label {
+            position: absolute;
+            background: #1a1a1a;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: 2px solid #4ade80;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            font-family: 'Courier New', monospace;
+        }
+
+        .pos-top {
+            position: absolute;
+            position-anchor: --center;
+            bottom: anchor(top);
+            left: anchor(center);
+            translate: -50% -12px;
+        }
+
+        .pos-bottom {
+            position: absolute;
+            position-anchor: --center;
+            top: anchor(bottom);
+            left: anchor(center);
+            translate: -50% 12px;
+        }
+
+        .pos-left {
+            position: absolute;
+            position-anchor: --center;
+            right: anchor(left);
+            top: anchor(center);
+            translate: -12px -50%;
+        }
+
+        .pos-right {
+            position: absolute;
+            position-anchor: --center;
+            left: anchor(right);
+            top: anchor(center);
+            translate: 12px -50%;
+        }
+
+        /* Browser support */
+        .browser-support {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 2rem;
+        }
+
+        .browser-support h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .browser-list {
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .browser-item {
+            padding: 0.8rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .browser-item.supported {
+            background: rgba(74, 222, 128, 0.1);
+        }
+
+        .browser-item.not-supported {
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .use-cases {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 2rem 0;
+        }
+
+        .use-cases h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .use-cases ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .use-cases li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .use-cases li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #4ade80;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>⚓ CSS Anchor Positioning</h1>
+        <p>Posiciona elementos sin JavaScript</p>
+    </div>
+
+    <div class="intro">
+        <h2>🎯 El Santo Grial del CSS</h2>
+        <p>
+            Durante años fue <strong>imposible</strong> posicionar tooltips, dropdowns y popovers 
+            correctamente sin JavaScript. CSS Anchor Positioning finalmente lo soluciona.
+        </p>
+        <div class="code-block" style="margin-top: 1rem;">
+<span style="color: #888;">/* Define el ancla */</span>
+<span class="code-keyword">.button</span> {
+  <span class="code-keyword">anchor-name</span>: <span class="code-value">--my-button</span>;
+}
+
+<span style="color: #888;">/* Posiciona el tooltip */</span>
+<span class="code-keyword">.tooltip</span> {
+  <span class="code-keyword">position</span>: <span class="code-value">absolute</span>;
+  <span class="code-keyword">position-anchor</span>: <span class="code-value">--my-button</span>;
+  <span class="code-keyword">top</span>: <span class="code-value">anchor(bottom)</span>;
+  <span class="code-keyword">left</span>: <span class="code-value">anchor(center)</span>;
+  <span class="code-keyword">translate</span>: <span class="code-value">-50% 8px</span>;
+}
+        </div>
+    </div>
+
+    <!-- Comparación -->
+    <div class="comparison-section">
+        <h2>🆚 JavaScript vs CSS Anchor</h2>
+        
+        <div class="comparison-grid">
+            <div class="comparison-box old">
+                <h3>❌ ANTES (JavaScript)</h3>
+                <div class="code-block">
+<span style="color: #888;">// Cálculos manuales</span>
+<span class="code-keyword">function</span> positionTooltip(anchor, tip) {
+  <span class="code-keyword">const</span> rect = anchor.getBoundingClientRect();
+  
+  tip.style.left = rect.left + <span class="code-value">'px'</span>;
+  tip.style.top = (rect.bottom + <span class="code-value">8</span>) + <span class="code-value">'px'</span>;
+  
+  <span style="color: #888;">// Verificar viewport</span>
+  <span class="code-keyword">if</span> (tip.getBoundingClientRect().right > 
+      window.innerWidth) {
+    <span style="color: #888;">// Reposicionar...</span>
+  }
+}
+
+<span style="color: #888;">// Actualizar en cada evento</span>
+window.addEventListener(<span class="code-value">'scroll'</span>, update);
+window.addEventListener(<span class="code-value">'resize'</span>, update);
+                </div>
+                <p style="opacity: 0.8; font-size: 0.9rem; margin-top: 1rem;">
+                    ❌ ~50+ líneas de código<br>
+                    ❌ Cálculos manuales<br>
+                    ❌ Performance issues<br>
+                    ❌ Muchos edge cases
+                </p>
+            </div>
+
+            <div class="comparison-box new">
+                <h3>✅ AHORA (CSS Anchor)</h3>
+                <div class="code-block">
+<span style="color: #888;">/* Ancla */</span>
+<span class="code-keyword">.button</span> {
+  <span class="code-keyword">anchor-name</span>: <span class="code-value">--btn</span>;
+}
+
+<span style="color: #888;">/* Tooltip */</span>
+<span class="code-keyword">.tooltip</span> {
+  <span class="code-keyword">position</span>: <span class="code-value">absolute</span>;
+  <span class="code-keyword">position-anchor</span>: <span class="code-value">--btn</span>;
+  
+  <span class="code-keyword">top</span>: <span class="code-value">anchor(bottom)</span>;
+  <span class="code-keyword">left</span>: <span class="code-value">anchor(center)</span>;
+  <span class="code-keyword">translate</span>: <span class="code-value">-50% 8px</span>;
+}
+
+<span style="color: #888;">/* ¡Eso es todo! */</span>
+                </div>
+                <p style="opacity: 0.8; font-size: 0.9rem; margin-top: 1rem;">
+                    ✅ ~5 líneas de código<br>
+                    ✅ Automático<br>
+                    ✅ Performance optimizada<br>
+                    ✅ Funciona siempre
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Diagrama de posiciones -->
+    <div class="demo-section">
+        <h2>📍 Posiciones Disponibles</h2>
+        <div class="positions-diagram">
+            <div class="center-element">ANCLA</div>
+            <div class="position-label pos-top">anchor(top)</div>
+            <div class="position-label pos-bottom">anchor(bottom)</div>
+            <div class="position-label pos-left">anchor(left)</div>
+            <div class="position-label pos-right">anchor(right)</div>
+        </div>
+        <div class="info-box">
+            <strong>💡 También disponibles:</strong><br>
+            <code>anchor(center)</code> - Centro del ancla<br>
+            <code>anchor(50%)</code> - Porcentajes personalizados<br>
+            <code>anchor(start)</code>, <code>anchor(end)</code> - Lógico (LTR/RTL)
+        </div>
+    </div>
+
+    <!-- Demo 1: Tooltip básico -->
+    <div class="demo-section">
+        <h2>1️⃣ Tooltip Básico</h2>
+        <div class="demo-area">
+            <button class="demo-button anchor-tooltip-btn">
+                Hover Me
+            </button>
+            <div class="anchor-tooltip">
+                ✨ Tooltip con Anchor Positioning
+            </div>
+        </div>
+        <div class="code-block">
+<span class="code-keyword">.button</span> {
+  <span class="code-keyword">anchor-name</span>: <span class="code-value">--tooltip-anchor</span>;
+}
+
+<span class="code-keyword">.tooltip</span> {
+  <span class="code-keyword">position</span>: <span class="code-value">absolute</span>;
+  <span class="code-keyword">position-anchor</span>: <span class="code-value">--tooltip-anchor</span>;
+  
+  <span style="color: #888;">/* Debajo, centrado */</span>
+  <span class="code-keyword">top</span>: <span class="code-value">anchor(bottom)</span>;
+  <span class="code-keyword">left</span>: <span class="code-value">anchor(center)</span>;
+  <span class="code-keyword">translate</span>: <span class="code-value">-50% 8px</span>;
+}
+
+<span class="code-keyword">.button:hover + .tooltip</span> {
+  <span class="code-keyword">opacity</span>: <span class="code-value">1</span>;
+}
+        </div>
+    </div>
+
+    <!-- Demo 2: Múltiples posiciones -->
+    <div class="demo-section">
+        <h2>2️⃣ Tooltips en Todas las Direcciones</h2>
+        <div class="demo-area" style="gap: 4rem;">
+            <div style="text-align: center;">
+                <button class="demo-button anchor-top">Top</button>
+                <div class="tooltip-positioned tooltip-top">Arriba ⬆️</div>
+            </div>
+            
+            <div style="text-align: center;">
+                <button class="demo-button anchor-bottom">Bottom</button>
+                <div class="tooltip-positioned tooltip-bottom">Abajo ⬇️</div>
+            </div>
+            
+            <div style="text-align: center;">
+                <button class="demo-button anchor-left">Left</button>
+                <div class="tooltip-positioned tooltip-left">Izquierda ⬅️</div>
+            </div>
+            
+            <div style="text-align: center;">
+                <button class="demo-button anchor-right">Right</button>
+                <div class="tooltip-positioned tooltip-right">Derecha ➡️</div>
+            </div>
+        </div>
+        <div class="code-block">
+<span style="color: #888;">/* Arriba */</span>
+<span class="code-keyword">.tooltip-top</span> {
+  <span class="code-keyword">bottom</span>: <span class="code-value">anchor(top)</span>;
+  <span class="code-keyword">left</span>: <span class="code-value">anchor(center)</span>;
+  <span class="code-keyword">translate</span>: <span class="code-value">-50% -8px</span>;
+}
+
+<span style="color: #888;">/* Derecha */</span>
+<span class="code-keyword">.tooltip-right</span> {
+  <span class="code-keyword">left</span>: <span class="code-value">anchor(right)</span>;
+  <span class="code-keyword">top</span>: <span class="code-value">anchor(center)</span>;
+  <span class="code-keyword">translate</span>: <span class="code-value">8px -50%</span>;
+}
+        </div>
+    </div>
+
+    <!-- Demo 3: Dropdown -->
+    <div class="demo-section">
+        <h2>3️⃣ Dropdown Menu</h2>
+        <div class="demo-area">
+            <button class="demo-button menu-anchor" onclick="toggleMenu(this)">
+                Open Menu ▾
+            </button>
+            <div class="dropdown-menu">
+                <div class="menu-item">📝 New Document</div>
+                <div class="menu-item">📂 Open File</div>
+                <div class="menu-item">💾 Save</div>
+                <div class="menu-item">⚙️ Settings</div>
+            </div>
+        </div>
+        <div class="code-block">
+<span class="code-keyword">.menu-button</span> {
+  <span class="code-keyword">anchor-name</span>: <span class="code-value">--menu-anchor</span>;
+}
+
+<span class="code-keyword">.dropdown-menu</span> {
+  <span class="code-keyword">position</span>: <span class="code-value">absolute</span>;
+  <span class="code-keyword">position-anchor</span>: <span class="code-value">--menu-anchor</span>;
+  
+  <span style="color: #888;">/* Alineado a la izquierda, debajo */</span>
+  <span class="code-keyword">top</span>: <span class="code-value">anchor(bottom)</span>;
+  <span class="code-keyword">left</span>: <span class="code-value">anchor(left)</span>;
+  <span class="code-keyword">margin-top</span>: <span class="code-value">8px</span>;
+}
+        </div>
+    </div>
+
+    <!-- Demo 4: Popover -->
+    <div class="demo-section">
+        <h2>4️⃣ Popover Anclado</h2>
+        <div class="demo-area">
+            <button class="demo-button popover-anchor" onclick="togglePopover()">
+                Show Popover
+            </button>
+            <div class="anchored-popover" id="myPopover">
+                <h4>🎉 ¡Popover Anclado!</h4>
+                <p style="opacity: 0.9;">
+                    Este popover está anclado al botón usando CSS Anchor Positioning.
+                    Se posiciona automáticamente sin JavaScript.
+                </p>
+                <button onclick="togglePopover()">Close</button>
+            </div>
+        </div>
+        <div class="code-block">
+<span class="code-keyword">.trigger</span> {
+  <span class="code-keyword">anchor-name</span>: <span class="code-value">--popover-anchor</span>;
+}
+
+<span class="code-keyword">.popover</span> {
+  <span class="code-keyword">position</span>: <span class="code-value">absolute</span>;
+  <span class="code-keyword">position-anchor</span>: <span class="code-value">--popover-anchor</span>;
+  
+  <span class="code-keyword">top</span>: <span class="code-value">anchor(bottom)</span>;
+  <span class="code-keyword">left</span>: <span class="code-value">anchor(center)</span>;
+  <span class="code-keyword">translate</span>: <span class="code-value">-50% 12px</span>;
+}
+        </div>
+    </div>
+
+    <div class="highlight-box">
+        <strong>🎯 ¿Lo notas?</strong><br>
+        Todo funciona sin calcular posiciones manualmente. El navegador lo hace por ti.
+    </div>
+
+    <!-- Casos de uso -->
+    <div class="use-cases">
+        <h3>💡 Casos de Uso Perfectos</h3>
+        <ul>
+            <li>Tooltips y hints</li>
+            <li>Dropdown menus</li>
+            <li>Context menus</li>
+            <li>Popovers y dialogs</li>
+            <li>Notifications ancladas</li>
+            <li>Etiquetas de datos (charts)</li>
+            <li>Conectores visuales</li>
+            <li>Autocomplete dropdowns</li>
+        </ul>
+    </div>
+
+    <!-- Comparación en tabla -->
+    <div class="demo-section">
+        <h2>📊 Comparación Completa</h2>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; background: #2a2a2a; border-radius: 10px; overflow: hidden;">
+                <thead>
+                    <tr style="background: #1a1a1a;">
+                        <th style="padding: 1rem; text-align: left; border-bottom: 2px solid #667eea; color: #667eea;">Característica</th>
+                        <th style="padding: 1rem; text-align: left; border-bottom: 2px solid #667eea; color: #ef4444;">JavaScript</th>
+                        <th style="padding: 1rem; text-align: left; border-bottom: 2px solid #667eea; color: #4ade80;">Anchor Positioning</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Líneas de código</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">~50+</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">~5</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">JavaScript necesario</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">✅ Sí</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">❌ No</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Performance</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Reflow/Repaint</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Optimizado</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Scroll handling</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Manual</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Automático</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Responsive</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Manual</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Automático</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 1rem;">Mantenimiento</td>
+                        <td style="padding: 1rem;">Complejo</td>
+                        <td style="padding: 1rem;">Simple</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Warning box -->
+    <div class="warning-box">
+        <strong style="color: #f59e0b;">⚠️ Soporte de Navegadores:</strong><br>
+        Esta funcionalidad es muy nueva (Chrome 125+, Mayo 2024). 
+        Si tu navegador no lo soporta, los demos no funcionarán correctamente.
+        Usa la última versión de Chrome o Edge para ver todo en acción.
+    </div>
+
+    <!-- Browser support -->
+    <div class="browser-support">
+        <h3>🌐 Soporte de Navegadores</h3>
+        <div class="browser-list">
+            <div class="browser-item supported">
+                <span style="font-size: 1.5rem;">✅</span>
+                <strong>Chrome 125+</strong> (Mayo 2024)
+            </div>
+            <div class="browser-item supported">
+                <span style="font-size: 1.5rem;">✅</span>
+                <strong>Edge 125+</strong> (Mayo 2024)
+            </div>
+            <div class="browser-item not-supported">
+                <span style="font-size: 1.5rem;">⚠️</span>
+                <strong>Safari</strong> - En desarrollo
+            </div>
+            <div class="browser-item not-supported">
+                <span style="font-size: 1.5rem;">⚠️</span>
+                <strong>Firefox</strong> - En desarrollo
+            </div>
+        </div>
+        <p style="margin-top: 1rem; opacity: 0.8; font-size: 0.9rem;">
+            💡 <strong>Nota:</strong> Funcionalidad muy nueva, pero revolucionaria. 
+            El soporte mejorará rápidamente.
+        </p>
+    </div>
+
+    <script>
+        function toggleMenu(button) {
+            button.classList.toggle('active');
+        }
+
+        function togglePopover() {
+            const popover = document.getElementById('myPopover');
+            popover.classList.toggle('show');
+        }
+
+        // Close menu when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.menu-anchor') && !e.target.closest('.dropdown-menu')) {
+                document.querySelector('.menu-anchor')?.classList.remove('active');
+            }
+        });
+
+        // Alert inicial
+        setTimeout(() => {
+            alert('⚓ CSS ANCHOR POSITIONING\n\n' +
+                  '🎯 FUNCIONALIDAD REVOLUCIONARIA\n\n' +
+                  'Por fin podemos posicionar tooltips,\n' +
+                  'dropdowns y popovers ¡sin JavaScript!\n\n' +
+                  '💡 PRUEBA LOS DEMOS:\n\n' +
+                  '1️⃣ Hover sobre los botones\n' +
+                  '2️⃣ Observa tooltips en 4 direcciones\n' +
+                  '3️⃣ Abre el dropdown menu\n' +
+                  '4️⃣ Muestra el popover\n\n' +
+                  '⚠️ REQUISITO:\n' +
+                  'Chrome 125+ o Edge 125+\n' +
+                  '(Mayo 2024)\n\n' +
+                  '🎉 Todo con CSS puro!');
+        }, 1000);
+    </script>
+</body>
+</html>

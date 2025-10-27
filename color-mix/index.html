@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>color-mix() Interactive Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0f0f0f;
+            color: white;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: #1a1a1a;
+            border-radius: 10px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .intro {
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .intro h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        /* Interactive mixer */
+        .mixer-section {
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .mixer-section h2 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .mixer-controls {
+            display: grid;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 900px) {
+            .mixer-controls {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .color-input-group {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+
+        .color-input-group h3 {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .color-picker-wrapper {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        input[type="color"] {
+            width: 80px;
+            height: 80px;
+            border: 3px solid #444;
+            border-radius: 10px;
+            cursor: pointer;
+            background: none;
+        }
+
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        input[type="color"]::-webkit-color-swatch {
+            border: none;
+            border-radius: 7px;
+        }
+
+        .color-info {
+            flex: 1;
+        }
+
+        .color-value {
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            color: #4ade80;
+            margin-bottom: 0.5rem;
+        }
+
+        .percentage-control {
+            margin-top: 1rem;
+        }
+
+        .percentage-control label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #444;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+        }
+
+        .percentage-display {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-left: 0.5rem;
+        }
+
+        .color-space-selector {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .color-space-selector h3 {
+            margin-bottom: 1rem;
+            color: #667eea;
+        }
+
+        .space-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .space-btn {
+            padding: 0.6rem 1.2rem;
+            background: #1a1a1a;
+            color: white;
+            border: 2px solid #444;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            font-weight: bold;
+        }
+
+        .space-btn:hover {
+            border-color: #667eea;
+        }
+
+        .space-btn.active {
+            background: #667eea;
+            border-color: #667eea;
+        }
+
+        /* Result display */
+        .result-display {
+            background: #2a2a2a;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .result-display h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .result-preview {
+            width: 100%;
+            height: 200px;
+            border-radius: 10px;
+            border: 3px solid #444;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            transition: background 0.3s;
+        }
+
+        .result-code {
+            background: #1a1a1a;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            overflow-x: auto;
+        }
+
+        .code-keyword {
+            color: #f093fb;
+        }
+
+        .code-value {
+            color: #4ade80;
+        }
+
+        /* Comparison section */
+        .comparison-section {
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .comparison-section h2 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .comparison-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        @media (min-width: 768px) {
+            .comparison-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+        }
+
+        .comparison-item {
+            background: #2a2a2a;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .comparison-item h4 {
+            margin-bottom: 0.5rem;
+            color: #4ade80;
+            font-size: 0.9rem;
+        }
+
+        .comparison-swatch {
+            width: 100%;
+            height: 100px;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            border: 2px solid #444;
+        }
+
+        .comparison-code {
+            font-family: 'Courier New', monospace;
+            font-size: 0.75rem;
+            opacity: 0.8;
+            word-break: break-all;
+        }
+
+        /* Use cases */
+        .use-cases {
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .use-cases h2 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .use-case-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .use-case-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .use-case {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+
+        .use-case h3 {
+            color: #4ade80;
+            margin-bottom: 1rem;
+        }
+
+        .code-block {
+            background: #1a1a1a;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            line-height: 1.6;
+            margin-top: 0.5rem;
+        }
+
+        .demo-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .demo-button {
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .demo-button:hover {
+            transform: scale(1.05);
+        }
+
+        .demo-button.primary {
+            background: var(--demo-primary, #667eea);
+            color: white;
+        }
+
+        .demo-button.hover-demo {
+            background: var(--demo-primary, #667eea);
+            color: white;
+        }
+
+        .demo-button.hover-demo:hover {
+            background: var(--demo-hover, #667eea);
+        }
+
+        /* Presets */
+        .presets-section {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .presets-section h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .preset-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .preset-btn {
+            padding: 0.6rem 1rem;
+            background: #1a1a1a;
+            color: white;
+            border: 2px solid #444;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .preset-btn:hover {
+            border-color: #667eea;
+            transform: scale(1.05);
+        }
+
+        .browser-support {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 2rem;
+        }
+
+        .browser-support h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .browser-list {
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .browser-item {
+            padding: 0.8rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(74, 222, 128, 0.1);
+        }
+
+        .highlight-box {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid #667eea;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .highlight-box strong {
+            color: #667eea;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎨 color-mix() Interactive Demo</h1>
+        <p>Mezcla colores directamente en CSS</p>
+    </div>
+
+    <div class="intro">
+        <h2>💡 ¿Qué es color-mix()?</h2>
+        <p>
+            <code>color-mix()</code> es una función de CSS que te permite mezclar dos colores 
+            en un espacio de color específico, creando un nuevo color. ¡Adiós preprocesadores!
+        </p>
+        <div class="code-block" style="margin-top: 1rem;">
+<span class="code-keyword">color-mix</span>(<span class="code-value">in srgb</span>, blue <span class="code-value">50%</span>, red <span class="code-value">50%</span>)
+<span style="color: #888;">/* = púrpura perfecto */</span>
+        </div>
+    </div>
+
+    <!-- Interactive Mixer -->
+    <div class="mixer-section">
+        <h2>🎨 Mezclador Interactivo</h2>
+
+        <!-- Presets -->
+        <div class="presets-section">
+            <h3>🎯 Presets Rápidos:</h3>
+            <div class="preset-buttons">
+                <button class="preset-btn" onclick="setPreset('#0000ff', '#ff0000', 50)">
+                    Azul + Rojo
+                </button>
+                <button class="preset-btn" onclick="setPreset('#667eea', '#ffffff', 20)">
+                    Aclarar
+                </button>
+                <button class="preset-btn" onclick="setPreset('#667eea', '#000000', 20)">
+                    Oscurecer
+                </button>
+                <button class="preset-btn" onclick="setPreset('#4ade80', '#f59e0b', 50)">
+                    Verde + Naranja
+                </button>
+                <button class="preset-btn" onclick="setPreset('#f093fb', '#00d4ff', 50)">
+                    Rosa + Cyan
+                </button>
+            </div>
+        </div>
+
+        <div class="mixer-controls">
+            <!-- Color 1 -->
+            <div class="color-input-group">
+                <h3>🎨 Color 1</h3>
+                <div class="color-picker-wrapper">
+                    <input type="color" id="color1" value="#667eea">
+                    <div class="color-info">
+                        <div class="color-value" id="color1Value">#667eea</div>
+                        <div class="percentage-control">
+                            <label>
+                                Porcentaje: 
+                                <span class="percentage-display" id="percent1Display">70%</span>
+                            </label>
+                            <input type="range" id="percent1" min="0" max="100" value="70">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Color 2 -->
+            <div class="color-input-group">
+                <h3>🎨 Color 2</h3>
+                <div class="color-picker-wrapper">
+                    <input type="color" id="color2" value="#ffffff">
+                    <div class="color-info">
+                        <div class="color-value" id="color2Value">#ffffff</div>
+                        <div class="percentage-control">
+                            <label>
+                                Porcentaje: 
+                                <span class="percentage-display" id="percent2Display">30%</span>
+                            </label>
+                            <input type="range" id="percent2" min="0" max="100" value="30">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Color Space Selector -->
+        <div class="color-space-selector">
+            <h3>🌈 Espacio de Color:</h3>
+            <div class="space-buttons">
+                <button class="space-btn active" data-space="srgb">sRGB</button>
+                <button class="space-btn" data-space="oklch">OKLCH</button>
+                <button class="space-btn" data-space="lab">LAB</button>
+                <button class="space-btn" data-space="lch">LCH</button>
+                <button class="space-btn" data-space="hsl">HSL</button>
+                <button class="space-btn" data-space="hwb">HWB</button>
+            </div>
+            <p style="margin-top: 1rem; opacity: 0.8; font-size: 0.9rem;">
+                💡 <strong>Tip:</strong> OKLCH y LAB producen mezclas más naturales y vibrantes
+            </p>
+        </div>
+
+        <!-- Result -->
+        <div class="result-display">
+            <h3>✨ Resultado</h3>
+            <div class="result-preview" id="resultPreview">
+                🎨
+            </div>
+            <div class="result-code" id="resultCode">
+                <span class="code-keyword">background</span>: <span class="code-value">color-mix(in srgb, #667eea 70%, #ffffff 30%)</span>;
+            </div>
+        </div>
+    </div>
+
+    <!-- Comparison across color spaces -->
+    <div class="comparison-section">
+        <h2>🌈 Comparación de Espacios de Color</h2>
+        <p style="text-align: center; margin-bottom: 1.5rem; opacity: 0.8;">
+            La misma mezcla en diferentes espacios produce colores diferentes
+        </p>
+        <div class="comparison-grid" id="comparisonGrid">
+            <!-- Se llena con JavaScript -->
+        </div>
+    </div>
+
+    <div class="highlight-box">
+        <strong>🎯 Observa:</strong> OKLCH y LAB producen mezclas más vibrantes y naturales
+    </div>
+
+    <!-- Use Cases -->
+    <div class="use-cases">
+        <h2>💡 Casos de Uso Reales</h2>
+
+        <div class="use-case-grid">
+            <!-- Use case 1: Lighten/Darken -->
+            <div class="use-case">
+                <h3>1️⃣ Aclarar/Oscurecer Colores</h3>
+                <p style="opacity: 0.8; margin-bottom: 1rem;">
+                    Perfecto para estados hover/focus
+                </p>
+                <div class="code-block">
+<span style="color: #888;">/* Aclarar */</span>
+<span class="code-keyword">.button:hover</span> {
+  <span class="code-keyword">background</span>: <span class="code-value">color-mix(
+    in srgb,
+    var(--primary) 80%,
+    white 20%
+  )</span>;
+}
+
+<span style="color: #888;">/* Oscurecer */</span>
+<span class="code-keyword">.button:active</span> {
+  <span class="code-keyword">background</span>: <span class="code-value">color-mix(
+    in srgb,
+    var(--primary) 80%,
+    black 20%
+  )</span>;
+}
+                </div>
+                <div class="demo-buttons">
+                    <button class="demo-button hover-demo" 
+                            style="--demo-primary: #667eea; --demo-hover: color-mix(in srgb, #667eea 80%, white 20%);">
+                        Hover Me
+                    </button>
+                </div>
+            </div>
+
+            <!-- Use case 2: Transparency -->
+            <div class="use-case">
+                <h3>2️⃣ Transparencia Dinámica</h3>
+                <p style="opacity: 0.8; margin-bottom: 1rem;">
+                    Crea overlays y efectos de vidrio
+                </p>
+                <div class="code-block">
+<span style="color: #888;">/* Overlay semi-transparente */</span>
+<span class="code-keyword">.overlay</span> {
+  <span class="code-keyword">background</span>: <span class="code-value">color-mix(
+    in srgb,
+    var(--brand-color),
+    transparent 50%
+  )</span>;
+}
+
+<span style="color: #888;">/* Sutil background */</span>
+<span class="code-keyword">.subtle</span> {
+  <span class="code-keyword">background</span>: <span class="code-value">color-mix(
+    in srgb,
+    var(--brand-color),
+    transparent 90%
+  )</span>;
+}
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 1rem;">
+                    <div style="height: 60px; background: color-mix(in srgb, #667eea, transparent 50%); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                        50%
+                    </div>
+                    <div style="height: 60px; background: color-mix(in srgb, #667eea, transparent 90%); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #667eea; font-weight: bold;">
+                        90%
+                    </div>
+                </div>
+            </div>
+
+            <!-- Use case 3: Palette Generation -->
+            <div class="use-case">
+                <h3>3️⃣ Generador de Paleta</h3>
+                <p style="opacity: 0.8; margin-bottom: 1rem;">
+                    Genera variantes automáticamente
+                </p>
+                <div class="code-block">
+<span style="color: #888;">:root</span> {
+  <span class="code-keyword">--base</span>: <span class="code-value">#667eea</span>;
+  
+  <span class="code-keyword">--base-100</span>: <span class="code-value">color-mix(in srgb, var(--base) 20%, white 80%)</span>;
+  <span class="code-keyword">--base-200</span>: <span class="code-value">color-mix(in srgb, var(--base) 40%, white 60%)</span>;
+  <span class="code-keyword">--base-500</span>: <span class="code-value">var(--base)</span>;
+  <span class="code-keyword">--base-800</span>: <span class="code-value">color-mix(in srgb, var(--base) 70%, black 30%)</span>;
+  <span class="code-keyword">--base-900</span>: <span class="code-value">color-mix(in srgb, var(--base) 60%, black 40%)</span>;
+}
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.3rem; margin-top: 1rem;">
+                    <div style="height: 50px; background: color-mix(in srgb, #667eea 20%, white 80%); border-radius: 5px;"></div>
+                    <div style="height: 50px; background: color-mix(in srgb, #667eea 40%, white 60%); border-radius: 5px;"></div>
+                    <div style="height: 50px; background: #667eea; border-radius: 5px;"></div>
+                    <div style="height: 50px; background: color-mix(in srgb, #667eea 70%, black 30%); border-radius: 5px;"></div>
+                    <div style="height: 50px; background: color-mix(in srgb, #667eea 60%, black 40%); border-radius: 5px;"></div>
+                </div>
+            </div>
+
+            <!-- Use case 4: Theme Colors -->
+            <div class="use-case">
+                <h3>4️⃣ Colores de Tema Dinámicos</h3>
+                <p style="opacity: 0.8; margin-bottom: 1rem;">
+                    Mezcla colores primarios y secundarios
+                </p>
+                <div class="code-block">
+<span style="color: #888;">:root</span> {
+  <span class="code-keyword">--primary</span>: <span class="code-value">#667eea</span>;
+  <span class="code-keyword">--secondary</span>: <span class="code-value">#f59e0b</span>;
+}
+
+<span style="color: #888;">/* Color de acento mezclado */</span>
+<span class="code-keyword">.accent</span> {
+  <span class="code-keyword">color</span>: <span class="code-value">color-mix(
+    in oklch,
+    var(--primary) 70%,
+    var(--secondary) 30%
+  )</span>;
+}
+                </div>
+                <div style="display: flex; gap: 0.5rem; margin-top: 1rem; align-items: center;">
+                    <div style="flex: 1; height: 60px; background: #667eea; border-radius: 8px;"></div>
+                    <div style="font-size: 1.5rem;">+</div>
+                    <div style="flex: 1; height: 60px; background: #f59e0b; border-radius: 8px;"></div>
+                    <div style="font-size: 1.5rem;">=</div>
+                    <div style="flex: 1; height: 60px; background: color-mix(in oklch, #667eea 70%, #f59e0b 30%); border-radius: 8px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Browser Support -->
+    <div class="browser-support">
+        <h3>🌐 Soporte de Navegadores</h3>
+        <div class="browser-list">
+            <div class="browser-item">
+                <span style="font-size: 1.5rem;">✅</span>
+                <strong>Chrome 111+</strong> (Marzo 2023)
+            </div>
+            <div class="browser-item">
+                <span style="font-size: 1.5rem;">✅</span>
+                <strong>Safari 16.2+</strong> (Diciembre 2022)
+            </div>
+            <div class="browser-item">
+                <span style="font-size: 1.5rem;">✅</span>
+                <strong>Firefox 113+</strong> (Mayo 2023)
+            </div>
+            <div class="browser-item">
+                <span style="font-size: 1.5rem;">✅</span>
+                <strong>Edge 111+</strong> (Marzo 2023)
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Elements
+        const color1Input = document.getElementById('color1');
+        const color2Input = document.getElementById('color2');
+        const percent1Input = document.getElementById('percent1');
+        const percent2Input = document.getElementById('percent2');
+        const color1Value = document.getElementById('color1Value');
+        const color2Value = document.getElementById('color2Value');
+        const percent1Display = document.getElementById('percent1Display');
+        const percent2Display = document.getElementById('percent2Display');
+        const resultPreview = document.getElementById('resultPreview');
+        const resultCode = document.getElementById('resultCode');
+        const comparisonGrid = document.getElementById('comparisonGrid');
+        const spaceButtons = document.querySelectorAll('.space-btn');
+
+        let currentSpace = 'srgb';
+
+        // Update displays
+        function updateMix() {
+            const color1 = color1Input.value;
+            const color2 = color2Input.value;
+            const percent1 = percent1Input.value;
+            const percent2 = percent2Input.value;
+
+            color1Value.textContent = color1;
+            color2Value.textContent = color2;
+            percent1Display.textContent = percent1 + '%';
+            percent2Display.textContent = percent2 + '%';
+
+            // Update result
+            const mixResult = `color-mix(in ${currentSpace}, ${color1} ${percent1}%, ${color2} ${percent2}%)`;
+            resultPreview.style.background = mixResult;
+            
+            resultCode.innerHTML = `<span class="code-keyword">background</span>: <span class="code-value">${mixResult}</span>;`;
+
+            // Update comparison
+            updateComparison(color1, color2, percent1, percent2);
+        }
+
+        // Update comparison across color spaces
+        function updateComparison(color1, color2, percent1, percent2) {
+            const spaces = ['srgb', 'oklch', 'lab', 'lch', 'hsl', 'hwb'];
+            
+            comparisonGrid.innerHTML = spaces.map(space => {
+                const mix = `color-mix(in ${space}, ${color1} ${percent1}%, ${color2} ${percent2}%)`;
+                return `
+                    <div class="comparison-item">
+                        <h4>${space.toUpperCase()}</h4>
+                        <div class="comparison-swatch" style="background: ${mix}"></div>
+                        <div class="comparison-code">${mix}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Event listeners
+        color1Input.addEventListener('input', updateMix);
+        color2Input.addEventListener('input', updateMix);
+        percent1Input.addEventListener('input', updateMix);
+        percent2Input.addEventListener('input', updateMix);
+
+        // Space selector
+        spaceButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                spaceButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentSpace = btn.dataset.space;
+                updateMix();
+            });
+        });
+
+        // Preset function
+        function setPreset(c1, c2, p1) {
+            color1Input.value = c1;
+            color2Input.value = c2;
+            percent1Input.value = p1;
+            percent2Input.value = 100 - p1;
+            updateMix();
+        }
+
+        // Sync percentages
+        percent1Input.addEventListener('input', () => {
+            percent2Input.value = 100 - percent1Input.value;
+            updateMix();
+        });
+
+        percent2Input.addEventListener('input', () => {
+            percent1Input.value = 100 - percent2Input.value;
+            updateMix();
+        });
+
+        // Initial update
+        updateMix();
+
+        // Alert
+        setTimeout(() => {
+            alert('🎨 color-mix() INTERACTIVO\n\n' +
+                  '🧪 EXPERIMENTA:\n\n' +
+                  '1. Cambia los colores con los pickers\n' +
+                  '2. Ajusta los porcentajes con los sliders\n' +
+                  '3. Prueba diferentes espacios de color\n' +
+                  '4. Observa cómo cambia el resultado\n\n' +
+                  '💡 TIPS:\n' +
+                  '• OKLCH = mezclas más naturales\n' +
+                  '• Usa los presets rápidos arriba\n' +
+                  '• Mira la comparación de espacios\n\n' +
+                  '🎯 Abajo hay casos de uso reales!');
+        }, 1000);
+    </script>
+</body>
+</html>

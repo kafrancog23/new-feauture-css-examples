@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS @layer - Demo Interactivo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0f0f0f;
+            color: white;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .intro {
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .intro h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .comparison-container {
+            display: grid;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 900px) {
+            .comparison-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .demo-box {
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+
+        .demo-box.without {
+            border: 3px solid #ef4444;
+        }
+
+        .demo-box.with {
+            border: 3px solid #4ade80;
+        }
+
+        .demo-box h3 {
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .demo-box.without h3 {
+            color: #ef4444;
+        }
+
+        .demo-box.with h3 {
+            color: #4ade80;
+        }
+
+        .code-block {
+            background: #2a2a2a;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .code-comment {
+            color: #888;
+        }
+
+        .code-selector {
+            color: #f093fb;
+        }
+
+        .code-property {
+            color: #4ade80;
+        }
+
+        .code-value {
+            color: #4facfe;
+        }
+
+        .demo-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .demo-button {
+            padding: 1rem;
+            border-radius: 8px;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+            position: relative;
+        }
+
+        .demo-button:hover {
+            transform: scale(1.02);
+        }
+
+        .demo-button::after {
+            content: attr(data-result);
+            display: block;
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+            padding: 0.3rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+        }
+
+        /* ============================================
+           SIN @LAYER - La guerra de especificidad 
+           ============================================ */
+        
+        /* Framework (llegó primero) */
+        .btn-old {
+            background: #3b82f6;
+            color: white;
+            font-weight: normal;
+        }
+
+        /* Tu intento de sobrescribir */
+        .btn-old {
+            background: #ef4444; /* ❌ NO FUNCIONA - mismo peso */
+            color: white;
+        }
+
+        /* Framework más específico */
+        .container-old .btn-old {
+            background: #3b82f6; /* ✅ GANA - más específico */
+            font-weight: bold;
+        }
+
+        /* Desesperación - !important */
+        .btn-old.custom-old {
+            background: #8b5cf6 !important; /* 💀 Última opción */
+        }
+
+        /* Super desesperación */
+        .page-old .section-old .container-old .btn-old.ultra-specific-old {
+            background: #f59e0b; /* ✅ GANA - súper específico */
+            font-weight: bold;
+        }
+
+        /* ============================================
+           CON @LAYER - Control total del orden
+           ============================================ */
+        
+        /* 1. PRIMERO: Definir el orden de capas */
+        @layer framework, theme, components, utilities;
+
+        /* 2. Framework en su capa */
+        @layer framework {
+            /* Aunque tenga ID super específico... */
+            #super-especifico .muy-especifico .btn-new {
+                background: #3b82f6;
+                color: white;
+                font-weight: bold;
+            }
+        }
+
+        /* 3. Tu tema - capa superior */
+        @layer theme {
+            /* Selector simple, pero GANA porque está en capa superior */
+            .btn-new {
+                background: #ef4444; /* ✅ GANA sobre el framework */
+                font-weight: normal;
+            }
+        }
+
+        /* 4. Componente específico */
+        @layer components {
+            .btn-new.custom-new {
+                background: #8b5cf6; /* ✅ GANA - capa superior */
+            }
+        }
+
+        /* 5. Utilities siempre ganan */
+        @layer utilities {
+            .btn-new.utility {
+                background: #f59e0b; /* ✅ GANA - última capa */
+            }
+        }
+
+        .result-indicator {
+            background: #2a2a2a;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .result-indicator strong {
+            color: #667eea;
+        }
+
+        /* Layer visualization */
+        .layer-stack {
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .layer-stack h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .layers {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .layer-item {
+            background: #2a2a2a;
+            padding: 1rem;
+            border-radius: 8px;
+            position: relative;
+            border-left: 4px solid;
+        }
+
+        .layer-item.layer-1 { border-color: #ef4444; }
+        .layer-item.layer-2 { border-color: #f59e0b; }
+        .layer-item.layer-3 { border-color: #4ade80; }
+        .layer-item.layer-4 { border-color: #667eea; }
+
+        .layer-item .priority {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .real-example {
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .real-example h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .benefits {
+            display: grid;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .benefit-item {
+            background: #2a2a2a;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #4ade80;
+        }
+
+        .benefit-item strong {
+            color: #4ade80;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎯 CSS @layer - Control de Cascada</h1>
+        <p>Resuelve la guerra de especificidad de una vez por todas</p>
+    </div>
+
+    <div class="intro">
+        <h2>🔥 El Problema</h2>
+        <p>Sin <code>@layer</code>, controlar qué estilos "ganan" es una pesadilla de especificidad, IDs anidados y <code>!important</code> por todos lados.</p>
+        <p style="margin-top: 0.5rem;">Con <code>@layer</code>, tú defines el orden de prioridad explícitamente. ¡Adiós guerra de especificidad!</p>
+    </div>
+
+    <!-- Stack visualization -->
+    <div class="layer-stack">
+        <h3>📚 Cómo funcionan las capas</h3>
+        <div class="layers">
+            <div class="layer-item layer-4">
+                <div class="priority">🏆 Prioridad 4 (Gana siempre)</div>
+                <strong>@layer utilities</strong>
+                <p style="font-size: 0.85rem; margin-top: 0.3rem; opacity: 0.8;">Clases de utilidad, overrides finales</p>
+            </div>
+            <div class="layer-item layer-3">
+                <div class="priority">🥈 Prioridad 3</div>
+                <strong>@layer components</strong>
+                <p style="font-size: 0.85rem; margin-top: 0.3rem; opacity: 0.8;">Tus componentes personalizados</p>
+            </div>
+            <div class="layer-item layer-2">
+                <div class="priority">🥉 Prioridad 2</div>
+                <strong>@layer theme</strong>
+                <p style="font-size: 0.85rem; margin-top: 0.3rem; opacity: 0.8;">Variables de tema, colores base</p>
+            </div>
+            <div class="layer-item layer-1">
+                <div class="priority">📦 Prioridad 1 (Base)</div>
+                <strong>@layer framework</strong>
+                <p style="font-size: 0.85rem; margin-top: 0.3rem; opacity: 0.8;">Bootstrap, Tailwind, frameworks externos</p>
+            </div>
+        </div>
+        <p style="text-align: center; margin-top: 1rem; opacity: 0.8;">
+            ⬆️ Las capas de ARRIBA siempre ganan sobre las de ABAJO ⬆️
+        </p>
+    </div>
+
+    <!-- Comparison -->
+    <div class="comparison-container">
+        <!-- WITHOUT @layer -->
+        <div class="demo-box without">
+            <h3>❌ SIN @layer (Caos)</h3>
+            
+            <div class="code-block">
+<span class="code-comment">/* Framework (específico) */</span>
+<span class="code-selector">.container .btn</span> {
+  <span class="code-property">background</span>: <span class="code-value">blue</span>;
+}
+
+<span class="code-comment">/* Tu intento (menos específico) */</span>
+<span class="code-selector">.btn</span> {
+  <span class="code-property">background</span>: <span class="code-value">red</span>; <span class="code-comment">/* ❌ NO gana */</span>
+}
+
+<span class="code-comment">/* Desesperación */</span>
+<span class="code-selector">.btn.custom</span> {
+  <span class="code-property">background</span>: <span class="code-value">purple !important</span>; 💀
+}
+
+<span class="code-comment">/* Super desesperación */</span>
+<span class="code-selector">.page .section .container .btn.ultra</span> {
+  <span class="code-property">background</span>: <span class="code-value">orange</span>; <span class="code-comment">/* ✅ Gana por especificidad */</span>
+}
+            </div>
+
+            <div class="demo-buttons">
+                <div class="container-old">
+                    <button class="demo-button btn-old" data-result="Color: AZUL (framework ganó)">
+                        Botón Framework
+                    </button>
+                </div>
+
+                <button class="demo-button btn-old custom-old" data-result="Color: MORADO (!important ganó 💀)">
+                    Botón Custom (!important)
+                </button>
+
+                <div class="page-old">
+                    <div class="section-old">
+                        <div class="container-old">
+                            <button class="demo-button btn-old ultra-specific-old" data-result="Color: NARANJA (especificidad ultra alta ganó)">
+                                Botón Ultra Específico
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-indicator">
+                <strong>Resultado:</strong> Tuviste que pelear con especificidad y usar !important 😭
+            </div>
+        </div>
+
+        <!-- WITH @layer -->
+        <div class="demo-box with">
+            <h3>✅ CON @layer (Control)</h3>
+            
+            <div class="code-block">
+<span class="code-comment">/* 1. Define el orden */</span>
+<span class="code-selector">@layer</span> framework, theme, components, utilities;
+
+<span class="code-comment">/* 2. Framework (ID super específico) */</span>
+<span class="code-selector">@layer framework</span> {
+  <span class="code-selector">#id .container .btn</span> {
+    <span class="code-property">background</span>: <span class="code-value">blue</span>;
+  }
+}
+
+<span class="code-comment">/* 3. Tu tema (selector simple) */</span>
+<span class="code-selector">@layer theme</span> {
+  <span class="code-selector">.btn</span> {
+    <span class="code-property">background</span>: <span class="code-value">red</span>; <span class="code-comment">/* ✅ GANA! */</span>
+  }
+}
+
+<span class="code-comment">/* 4. Componente */</span>
+<span class="code-selector">@layer components</span> {
+  <span class="code-selector">.btn.custom</span> {
+    <span class="code-property">background</span>: <span class="code-value">purple</span>; <span class="code-comment">/* ✅ GANA! */</span>
+  }
+}
+
+<span class="code-comment">/* 5. Utility */</span>
+<span class="code-selector">@layer utilities</span> {
+  <span class="code-selector">.btn.utility</span> {
+    <span class="code-property">background</span>: <span class="code-value">orange</span>; <span class="code-comment">/* ✅ GANA! */</span>
+  }
+}
+            </div>
+
+            <div class="demo-buttons">
+                <div id="super-especifico">
+                    <div class="muy-especifico">
+                        <button class="demo-button btn-new" data-result="Color: ROJO (theme ganó sobre framework)">
+                            Botón Theme
+                        </button>
+                    </div>
+                </div>
+
+                <button class="demo-button btn-new custom-new" data-result="Color: MORADO (components ganó, sin !important)">
+                    Botón Component
+                </button>
+
+                <button class="demo-button btn-new utility" data-result="Color: NARANJA (utilities ganó, última capa)">
+                    Botón Utility
+                </button>
+            </div>
+
+            <div class="result-indicator">
+                <strong>Resultado:</strong> Control total sin !important ni selectores complejos 🎉
+            </div>
+        </div>
+    </div>
+
+    <!-- Real world example -->
+    <div class="real-example">
+        <h3>💼 Caso de Uso Real</h3>
+        <div class="code-block">
+<span class="code-comment">/* Define tu arquitectura CSS */</span>
+<span class="code-selector">@layer</span> reset, framework, base, components, utilities, overrides;
+
+<span class="code-comment">/* 1. Reset CSS */</span>
+<span class="code-selector">@layer reset</span> {
+  * { <span class="code-property">margin</span>: <span class="code-value">0</span>; <span class="code-property">padding</span>: <span class="code-value">0</span>; }
+}
+
+<span class="code-comment">/* 2. Importa Bootstrap/Tailwind */</span>
+<span class="code-selector">@layer framework</span> {
+  <span class="code-selector">@import</span> <span class="code-value">'bootstrap.css'</span>;
+}
+
+<span class="code-comment">/* 3. Estilos base */</span>
+<span class="code-selector">@layer base</span> {
+  <span class="code-selector">body</span> { <span class="code-property">font-family</span>: <span class="code-value">system-ui</span>; }
+}
+
+<span class="code-comment">/* 4. Tus componentes */</span>
+<span class="code-selector">@layer components</span> {
+  <span class="code-selector">.card</span> { <span class="code-comment">/* Sobrescribe Bootstrap sin problemas */</span> }
+}
+
+<span class="code-comment">/* 5. Utilities */</span>
+<span class="code-selector">@layer utilities</span> {
+  <span class="code-selector">.text-primary</span> { <span class="code-property">color</span>: <span class="code-value">blue</span>; }
+}
+
+<span class="code-comment">/* 6. Overrides finales (siempre ganan) */</span>
+<span class="code-selector">@layer overrides</span> {
+  <span class="code-selector">.special</span> { <span class="code-comment">/* Gana sobre todo */</span> }
+}
+        </div>
+    </div>
+
+    <!-- Benefits -->
+    <div class="real-example">
+        <h3>🎁 Beneficios</h3>
+        <div class="benefits">
+            <div class="benefit-item">
+                <strong>✅ Control total:</strong> Tú defines qué gana, no la especificidad
+            </div>
+            <div class="benefit-item">
+                <strong>✅ Adiós !important:</strong> Ya no necesitas ese hack
+            </div>
+            <div class="benefit-item">
+                <strong>✅ Frameworks domesticados:</strong> Bootstrap/Tailwind en su capa, bajo control
+            </div>
+            <div class="benefit-item">
+                <strong>✅ CSS más limpio:</strong> Selectores simples, código mantenible
+            </div>
+            <div class="benefit-item">
+                <strong>✅ Predecible:</strong> Sabes exactamente qué estilos aplicarán
+            </div>
+            <div class="benefit-item">
+                <strong>✅ Organización:</strong> Arquitectura clara y escalable
+            </div>
+        </div>
+    </div>
+
+    <script>
+        setTimeout(() => {
+            alert('🎯 OBSERVA LOS BOTONES:\n\n' +
+                  '❌ IZQUIERDA (sin @layer):\n' +
+                  '   - Azul: Framework ganó por especificidad\n' +
+                  '   - Morado: !important fue necesario\n' +
+                  '   - Naranja: Selector ultra específico\n\n' +
+                  '✅ DERECHA (con @layer):\n' +
+                  '   - Rojo: theme ganó sobre framework\n' +
+                  '   - Morado: components ganó (sin !important)\n' +
+                  '   - Naranja: utilities ganó (última capa)\n\n' +
+                  '🎉 Todo por el ORDEN de capas, no por especificidad!');
+        }, 1500);
+    </script>
+</body>
+</html>

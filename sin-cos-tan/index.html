@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Trigonometric Functions Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0f0f0f;
+            color: white;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: #1a1a1a;
+            border-radius: 10px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .intro {
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .intro h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .functions-list {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .functions-list h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .functions-grid {
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .functions-grid {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+        }
+
+        .function-item {
+            background: #1a1a1a;
+            padding: 0.8rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .function-item code {
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        .comparison-container {
+            display: grid;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 1100px) {
+            .comparison-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .demo-box {
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 10px;
+            border: 3px solid;
+        }
+
+        .demo-box.js-version {
+            border-color: #ef4444;
+        }
+
+        .demo-box.css-version {
+            border-color: #4ade80;
+        }
+
+        .demo-box h2 {
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .demo-box.js-version h2 {
+            color: #ef4444;
+        }
+
+        .demo-box.css-version h2 {
+            color: #4ade80;
+        }
+
+        .code-label {
+            text-align: center;
+            padding: 0.8rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+        }
+
+        .code-label.complex {
+            background: rgba(239, 68, 68, 0.2);
+            border: 2px solid #ef4444;
+            color: #ef4444;
+        }
+
+        .code-label.simple {
+            background: rgba(74, 222, 128, 0.2);
+            border: 2px solid #4ade80;
+            color: #4ade80;
+        }
+
+        .code-block {
+            background: #2a2a2a;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .code-comment {
+            color: #888;
+        }
+
+        .code-keyword {
+            color: #f093fb;
+        }
+
+        .code-value {
+            color: #4ade80;
+        }
+
+        /* ============================================
+           MENÚ RADIAL - Contenedor común
+           ============================================ */
+        
+        .radial-menu-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            margin: 2rem auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .menu-center {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            z-index: 10;
+            transition: transform 0.3s ease;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .menu-center:hover {
+            transform: scale(1.1);
+        }
+
+        .menu-center.active {
+            transform: rotate(180deg);
+        }
+
+        .menu-item {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 4px 15px rgba(240, 147, 251, 0.4);
+        }
+
+        .menu-item:hover {
+            transform: scale(1.2) !important;
+            background: linear-gradient(135deg, #4ade80, #10b981);
+        }
+
+        /* ============================================
+           VERSIÓN JAVASCRIPT
+           ============================================ */
+        
+        .radial-menu-js .menu-item {
+            left: 50%;
+            top: 50%;
+            margin-left: -35px;
+            margin-top: -35px;
+            opacity: 0;
+            transform: translate(0, 0) scale(0);
+        }
+
+        .radial-menu-js.active .menu-item {
+            opacity: 1;
+            /* Las posiciones se calculan con JavaScript */
+        }
+
+        /* ============================================
+           VERSIÓN CSS (sin(), cos())
+           ============================================ */
+        
+        .radial-menu-css .menu-item {
+            --radius: 150px;
+            --total: 8;
+            
+            /* Calcular el ángulo para cada item */
+            --angle: calc(360deg / var(--total) * var(--index));
+            
+            /* Usar sin() y cos() para calcular x, y */
+            --x: calc(cos(var(--angle)) * var(--radius));
+            --y: calc(sin(var(--angle)) * var(--radius));
+            
+            /* Estado inicial */
+            left: 50%;
+            top: 50%;
+            margin-left: -35px;
+            margin-top: -35px;
+            opacity: 0;
+            transform: translate(0, 0) scale(0);
+        }
+
+        .radial-menu-css.active .menu-item {
+            opacity: 1;
+            transform: translate(var(--x), var(--y)) scale(1);
+        }
+
+        /* Asignar índices a cada item */
+        .radial-menu-css .menu-item:nth-child(2) { --index: 0; }
+        .radial-menu-css .menu-item:nth-child(3) { --index: 1; }
+        .radial-menu-css .menu-item:nth-child(4) { --index: 2; }
+        .radial-menu-css .menu-item:nth-child(5) { --index: 3; }
+        .radial-menu-css .menu-item:nth-child(6) { --index: 4; }
+        .radial-menu-css .menu-item:nth-child(7) { --index: 5; }
+        .radial-menu-css .menu-item:nth-child(8) { --index: 6; }
+        .radial-menu-css .menu-item:nth-child(9) { --index: 7; }
+
+        .instructions {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid #667eea;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        /* ============================================
+           Ejemplos adicionales
+           ============================================ */
+        
+        .examples-section {
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .examples-section h2 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .example-grid {
+            display: grid;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .example-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .example-box {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+
+        .example-box h3 {
+            color: #4ade80;
+            margin-bottom: 1rem;
+        }
+
+        /* Ejemplo: Wave */
+        .wave-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            height: 150px;
+            margin-top: 1rem;
+        }
+
+        .wave-bar {
+            width: 15px;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 10px;
+            animation: wave 2s ease-in-out infinite;
+        }
+
+        /* Cada barra usa sin() para su altura */
+        .wave-bar:nth-child(1) { 
+            --i: 0;
+            height: calc(50px + sin(calc(var(--i) * 45deg)) * 40px);
+            animation-delay: calc(var(--i) * -0.1s);
+        }
+        .wave-bar:nth-child(2) { 
+            --i: 1;
+            height: calc(50px + sin(calc(var(--i) * 45deg)) * 40px);
+            animation-delay: calc(var(--i) * -0.1s);
+        }
+        .wave-bar:nth-child(3) { 
+            --i: 2;
+            height: calc(50px + sin(calc(var(--i) * 45deg)) * 40px);
+            animation-delay: calc(var(--i) * -0.1s);
+        }
+        .wave-bar:nth-child(4) { 
+            --i: 3;
+            height: calc(50px + sin(calc(var(--i) * 45deg)) * 40px);
+            animation-delay: calc(var(--i) * -0.1s);
+        }
+        .wave-bar:nth-child(5) { 
+            --i: 4;
+            height: calc(50px + sin(calc(var(--i) * 45deg)) * 40px);
+            animation-delay: calc(var(--i) * -0.1s);
+        }
+        .wave-bar:nth-child(6) { 
+            --i: 3;
+            height: calc(50px + sin(calc(var(--i) * 45deg)) * 40px);
+            animation-delay: calc(var(--i) * -0.1s);
+        }
+        .wave-bar:nth-child(7) { 
+            --i: 2;
+            height: calc(50px + sin(calc(var(--i) * 45deg)) * 40px);
+            animation-delay: calc(var(--i) * -0.1s);
+        }
+        .wave-bar:nth-child(8) { 
+            --i: 1;
+            height: calc(50px + sin(calc(var(--i) * 45deg)) * 40px);
+            animation-delay: calc(var(--i) * -0.1s);
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(1.5); }
+        }
+
+        /* Ejemplo: Reloj */
+        .clock-container {
+            width: 200px;
+            height: 200px;
+            margin: 1rem auto;
+            position: relative;
+            background: #1a1a1a;
+            border-radius: 50%;
+            border: 5px solid #667eea;
+        }
+
+        .clock-hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom center;
+            background: #4ade80;
+            border-radius: 5px;
+        }
+
+        .hour-hand {
+            width: 6px;
+            height: 50px;
+            margin-left: -3px;
+            --time: 3; /* 3 horas = 90 grados */
+            transform: translateX(-50%) rotate(calc(var(--time) * 30deg));
+        }
+
+        .minute-hand {
+            width: 4px;
+            height: 70px;
+            margin-left: -2px;
+            --time: 15; /* 15 minutos = 90 grados */
+            transform: translateX(-50%) rotate(calc(var(--time) * 6deg));
+        }
+
+        .second-hand {
+            width: 2px;
+            height: 80px;
+            margin-left: -1px;
+            background: #f093fb;
+            --time: 45; /* 45 segundos */
+            transform: translateX(-50%) rotate(calc(var(--time) * 6deg));
+            animation: tick 60s linear infinite;
+        }
+
+        @keyframes tick {
+            from { transform: translateX(-50%) rotate(0deg); }
+            to { transform: translateX(-50%) rotate(360deg); }
+        }
+
+        .clock-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 15px;
+            height: 15px;
+            background: #667eea;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+
+        .highlight-box {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid #667eea;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .highlight-box strong {
+            color: #667eea;
+            font-size: 1.2rem;
+        }
+
+        .browser-support {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 2rem;
+        }
+
+        .browser-support h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .math-visual {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .math-visual h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .circle-diagram {
+            width: 300px;
+            height: 300px;
+            margin: 1rem auto;
+            position: relative;
+            border: 2px solid #667eea;
+            border-radius: 50%;
+        }
+
+        .angle-line {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 140px;
+            height: 2px;
+            background: #4ade80;
+            transform-origin: left center;
+            transform: rotate(45deg);
+        }
+
+        .point {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #f093fb;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .label {
+            position: absolute;
+            font-size: 0.9rem;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📐 CSS Trigonometric Functions</h1>
+        <p>sin(), cos(), tan() y más - Matemáticas en CSS puro</p>
+    </div>
+
+    <div class="intro">
+        <h2>🎯 ¿Qué son?</h2>
+        <p>
+            CSS ahora tiene funciones matemáticas avanzadas como <code>sin()</code>, <code>cos()</code>, 
+            y <code>tan()</code> que te permiten crear layouts complejos como menús radiales, 
+            formas orgánicas, y animaciones basadas en trigonometría... ¡sin JavaScript!
+        </p>
+    </div>
+
+    <!-- Lista de funciones -->
+    <div class="functions-list">
+        <h3>📚 Funciones Disponibles</h3>
+        <div class="functions-grid">
+            <div class="function-item">
+                <code>sin()</code><br>Seno
+            </div>
+            <div class="function-item">
+                <code>cos()</code><br>Coseno
+            </div>
+            <div class="function-item">
+                <code>tan()</code><br>Tangente
+            </div>
+            <div class="function-item">
+                <code>asin()</code><br>Arcoseno
+            </div>
+            <div class="function-item">
+                <code>acos()</code><br>Arcocoseno
+            </div>
+            <div class="function-item">
+                <code>atan()</code><br>Arcotangente
+            </div>
+            <div class="function-item">
+                <code>atan2()</code><br>Arcotangente 2 vars
+            </div>
+            <div class="function-item">
+                <code>sqrt()</code><br>Raíz cuadrada
+            </div>
+            <div class="function-item">
+                <code>pow()</code><br>Potencia
+            </div>
+        </div>
+    </div>
+
+    <!-- Recordatorio matemático -->
+    <div class="math-visual">
+        <h3>📐 Recordatorio Matemático</h3>
+        <p style="margin-bottom: 1rem;">En un círculo de radio R:</p>
+        <code style="background: #1a1a1a; padding: 0.5rem; display: inline-block; border-radius: 5px;">
+            x = cos(ángulo) × R<br>
+            y = sin(ángulo) × R
+        </code>
+        <div class="circle-diagram">
+            <div class="angle-line"></div>
+            <div class="point" style="transform: translate(calc(-50% + cos(45deg) * 140px), calc(-50% + sin(45deg) * 140px));"></div>
+            <div class="label" style="top: 10px; left: 50%; transform: translateX(-50%);">90° (π/2)</div>
+            <div class="label" style="top: 50%; right: 10px; transform: translateY(-50%);">0° (0)</div>
+            <div class="label" style="bottom: 10px; left: 50%; transform: translateX(-50%);">270° (3π/2)</div>
+            <div class="label" style="top: 50%; left: 10px; transform: translateY(-50%);">180° (π)</div>
+        </div>
+    </div>
+
+    <div class="instructions">
+        <h3>🧪 Prueba esto:</h3>
+        <p><strong>Haz clic en el botón central de ambos menús</strong> para expandirlos</p>
+        <p style="margin-top: 0.5rem; opacity: 0.8;">
+            Observa: el resultado visual es idéntico, pero mira la diferencia de código...
+        </p>
+    </div>
+
+    <!-- Comparación de menús radiales -->
+    <div class="comparison-container">
+        <!-- Versión JavaScript -->
+        <div class="demo-box js-version">
+            <h2>❌ Con JavaScript</h2>
+            
+            <div class="code-label complex">
+                📊 ~20 líneas de JavaScript
+            </div>
+
+            <div class="code-block">
+<span class="code-comment">// Calcular posiciones con Math</span>
+<span class="code-keyword">const</span> items = 
+  document.querySelectorAll(<span class="code-value">'.item'</span>);
+<span class="code-keyword">const</span> total = items.length;
+<span class="code-keyword">const</span> radius = 150;
+
+items.forEach((item, i) => {
+  <span class="code-keyword">const</span> angle = (360 / total) * i;
+  <span class="code-keyword">const</span> rad = angle * (Math.PI / 180);
+  
+  <span class="code-keyword">const</span> x = Math.cos(rad) * radius;
+  <span class="code-keyword">const</span> y = Math.sin(rad) * radius;
+  
+  item.style.transform = 
+    `translate(${x}px, ${y}px)`;
+});
+            </div>
+
+            <div class="radial-menu-container radial-menu-js" id="menuJS">
+                <div class="menu-center" onclick="toggleMenuJS()">
+                    ⭐
+                </div>
+                <div class="menu-item">🎨</div>
+                <div class="menu-item">💻</div>
+                <div class="menu-item">🚀</div>
+                <div class="menu-item">📱</div>
+                <div class="menu-item">🎯</div>
+                <div class="menu-item">⚡</div>
+                <div class="menu-item">🔥</div>
+                <div class="menu-item">✨</div>
+            </div>
+        </div>
+
+        <!-- Versión CSS -->
+        <div class="demo-box css-version">
+            <h2>✅ Con sin() y cos()</h2>
+            
+            <div class="code-label simple">
+                📊 Solo CSS
+            </div>
+
+            <div class="code-block">
+<span class="code-comment">/* Calcular con sin() y cos() */</span>
+<span class="code-keyword">.item</span> {
+  <span class="code-keyword">--angle</span>: <span class="code-value">calc(360deg / 8 * var(--index))</span>;
+  <span class="code-keyword">--radius</span>: <span class="code-value">150px</span>;
+  
+  <span class="code-comment">/* ¡Usar sin() y cos() directamente! */</span>
+  <span class="code-keyword">--x</span>: <span class="code-value">calc(cos(var(--angle)) * var(--radius))</span>;
+  <span class="code-keyword">--y</span>: <span class="code-value">calc(sin(var(--angle)) * var(--radius))</span>;
+  
+  <span class="code-keyword">transform</span>: <span class="code-value">translate(var(--x), var(--y))</span>;
+}
+
+<span class="code-comment">/* Asignar índice a cada item */</span>
+<span class="code-keyword">.item:nth-child(1)</span> { <span class="code-keyword">--index</span>: <span class="code-value">0</span>; }
+<span class="code-keyword">.item:nth-child(2)</span> { <span class="code-keyword">--index</span>: <span class="code-value">1</span>; }
+<span class="code-comment">/* ... */</span>
+            </div>
+
+            <div class="radial-menu-container radial-menu-css" id="menuCSS">
+                <div class="menu-center" onclick="toggleMenuCSS()">
+                    ⭐
+                </div>
+                <div class="menu-item">🎨</div>
+                <div class="menu-item">💻</div>
+                <div class="menu-item">🚀</div>
+                <div class="menu-item">📱</div>
+                <div class="menu-item">🎯</div>
+                <div class="menu-item">⚡</div>
+                <div class="menu-item">🔥</div>
+                <div class="menu-item">✨</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="highlight-box">
+        <strong>🎉 Resultado:</strong> Mismo efecto visual, pero la versión CSS es declarativa, no requiere JavaScript, y es más mantenible
+    </div>
+
+    <!-- Ejemplos adicionales -->
+    <div class="examples-section">
+        <h2>🎨 Más Ejemplos con Trigonometría</h2>
+
+        <div class="example-grid">
+            <div class="example-box">
+                <h3>🌊 Animación de Onda</h3>
+                <p style="margin-bottom: 1rem; opacity: 0.8;">
+                    Cada barra usa <code>sin()</code> para calcular su altura
+                </p>
+                <div class="wave-container">
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                </div>
+                <div class="code-block">
+<span class="code-keyword">.bar</span> {
+  <span class="code-keyword">height</span>: <span class="code-value">calc(
+    50px + sin(calc(var(--i) * 45deg)) * 40px
+  )</span>;
+}
+                </div>
+            </div>
+
+            <div class="example-box">
+                <h3>🕐 Reloj Analógico</h3>
+                <p style="margin-bottom: 1rem; opacity: 0.8;">
+                    Las manecillas usan rotación basada en tiempo
+                </p>
+                <div class="clock-container">
+                    <div class="clock-hand hour-hand"></div>
+                    <div class="clock-hand minute-hand"></div>
+                    <div class="clock-hand second-hand"></div>
+                    <div class="clock-center"></div>
+                </div>
+                <div class="code-block">
+<span class="code-keyword">.hour-hand</span> {
+  <span class="code-keyword">transform</span>: <span class="code-value">
+    rotate(calc(var(--time) * 30deg))
+  </span>;
+}
+<span class="code-keyword">.minute-hand</span> {
+  <span class="code-keyword">transform</span>: <span class="code-value">
+    rotate(calc(var(--time) * 6deg))
+  </span>;
+}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Casos de uso -->
+    <div class="examples-section">
+        <h2>💡 Casos de Uso</h2>
+        <div class="example-grid">
+            <div class="example-box">
+                <h3>✅ Perfecto para:</h3>
+                <ul style="list-style: none; padding-left: 0;">
+                    <li>• Menús radiales/circulares</li>
+                    <li>• Layouts en espiral</li>
+                    <li>• Animaciones onduladas</li>
+                    <li>• Relojes analógicos</li>
+                    <li>• Gráficos circulares</li>
+                    <li>• Formas orgánicas con clip-path</li>
+                    <li>• Carruseles circulares</li>
+                </ul>
+            </div>
+
+            <div class="example-box">
+                <h3>💪 Ventajas:</h3>
+                <ul style="list-style: none; padding-left: 0;">
+                    <li>• Sin JavaScript necesario</li>
+                    <li>• Más declarativo</li>
+                    <li>• Mejor performance (GPU)</li>
+                    <li>• Animable con CSS</li>
+                    <li>• Más mantenible</li>
+                    <li>• Responsive por defecto</li>
+                    <li>• Menos código</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Soporte -->
+    <div class="browser-support">
+        <h3>🌐 Soporte de Navegadores</h3>
+        <p style="margin-bottom: 1rem;">
+            ✅ Chrome 111+ (Marzo 2023)<br>
+            ✅ Edge 111+<br>
+            ✅ Safari 15.4+ (Marzo 2022)<br>
+            ✅ Firefox 108+ (Diciembre 2022)
+        </p>
+        <p style="opacity: 0.8; font-size: 0.9rem;">
+            💡 Excelente soporte en navegadores modernos
+        </p>
+    </div>
+
+    <script>
+        // ============================================
+        // JavaScript SOLO para el menú izquierdo (demo)
+        // ============================================
+        
+        function toggleMenuJS() {
+            const menu = document.getElementById('menuJS');
+            const center = menu.querySelector('.menu-center');
+            const items = menu.querySelectorAll('.menu-item');
+            
+            menu.classList.toggle('active');
+            center.classList.toggle('active');
+            
+            if (menu.classList.contains('active')) {
+                const total = items.length;
+                const radius = 150;
+                
+                items.forEach((item, i) => {
+                    const angle = (360 / total) * i;
+                    const rad = angle * (Math.PI / 180);
+                    
+                    const x = Math.cos(rad) * radius;
+                    const y = Math.sin(rad) * radius;
+                    
+                    item.style.transform = `translate(${x}px, ${y}px) scale(1)`;
+                    item.style.opacity = '1';
+                });
+            } else {
+                items.forEach(item => {
+                    item.style.transform = 'translate(0, 0) scale(0)';
+                    item.style.opacity = '0';
+                });
+            }
+        }
+
+        function toggleMenuCSS() {
+            const menu = document.getElementById('menuCSS');
+            const center = menu.querySelector('.menu-center');
+            
+            menu.classList.toggle('active');
+            center.classList.toggle('active');
+        }
+
+        // Alert inicial
+        setTimeout(() => {
+            alert('📐 CSS TRIGONOMETRIC FUNCTIONS\n\n' +
+                  '🎯 MENÚS RADIALES:\n\n' +
+                  '❌ IZQUIERDA (JavaScript):\n' +
+                  '   ~20 líneas de código\n' +
+                  '   Math.cos() y Math.sin()\n' +
+                  '   Cálculos en JavaScript\n\n' +
+                  '✅ DERECHA (CSS puro):\n' +
+                  '   Solo CSS con sin() y cos()\n' +
+                  '   Sin JavaScript\n' +
+                  '   Declarativo y limpio\n\n' +
+                  '🧪 HAZ CLIC EN LA ESTRELLA ⭐\n' +
+                  'de ambos menús para expandirlos!\n\n' +
+                  '📚 Más abajo verás más ejemplos');
+        }, 1000);
+    </script>
+</body>
+</html>

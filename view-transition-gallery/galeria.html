@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galería de Productos</title>
+    <style>
+        /*LA MAGIA - Comenta esta línea para ver la diferencia */
+        /*  
+        @view-transition {
+            navigation: auto;
+        } */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f0f0f;
+            color: white;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            view-transition-name: main-title;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 1.1rem;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .product-card {
+            background: #1a1a1a;
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s;
+            text-decoration: none;
+            color: white;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-image {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+        }
+
+        /* Cada imagen tiene su propio nombre de transición */
+        #product1 .product-image { view-transition-name: product-img-1; }
+        #product2 .product-image { view-transition-name: product-img-2; }
+        #product3 .product-image { view-transition-name: product-img-3; }
+        #product4 .product-image { view-transition-name: product-img-4; }
+
+        .product-info {
+            padding: 1.5rem;
+        }
+
+        .product-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-price {
+            font-size: 1.5rem;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .banner h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .toggle-info {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #667eea;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>✨ Tienda Premium</h1>
+        <p class="subtitle">Haz clic en cualquier producto para ver los detalles</p>
+    </header>
+
+    <div class="banner">
+        <h2>🎉 Ofertas de la Semana</h2>
+        <p>Hasta 50% de descuento en productos seleccionados</p>
+    </div>
+
+    <div class="gallery">
+        <a href="producto.html?id=1" class="product-card" id="product1">
+            <div class="product-image">🎧</div>
+            <div class="product-info">
+                <div class="product-name">Auriculares Pro</div>
+                <div class="product-price">$299</div>
+            </div>
+        </a>
+
+        <a href="producto.html?id=2" class="product-card" id="product2">
+            <div class="product-image">⌚</div>
+            <div class="product-info">
+                <div class="product-name">Smartwatch Elite</div>
+                <div class="product-price">$499</div>
+            </div>
+        </a>
+
+        <a href="producto.html?id=3" class="product-card" id="product3">
+            <div class="product-image">📱</div>
+            <div class="product-info">
+                <div class="product-name">Smartphone Ultra</div>
+                <div class="product-price">$899</div>
+            </div>
+        </a>
+
+        <a href="producto.html?id=4" class="product-card" id="product4">
+            <div class="product-image">💻</div>
+            <div class="product-info">
+                <div class="product-name">Laptop Gaming</div>
+                <div class="product-price">$1,499</div>
+            </div>
+        </a>
+    </div>
+
+    <div class="toggle-info">
+        💡 <strong>Tip:</strong> Comenta la línea 8 del CSS para ver la diferencia
+    </div>
+</body>
+</html>

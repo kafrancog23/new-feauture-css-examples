@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scroll-Driven Animations Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0f0f0f;
+            color: white;
+        }
+
+        /* ============================================
+           1. PROGRESS BAR - Scroll timeline
+           ============================================ */
+        
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea, #f093fb, #4ade80);
+            transform-origin: left;
+            z-index: 1000;
+            
+            /* Animación basada en scroll */
+            animation: grow-progress linear;
+            animation-timeline: scroll(root);
+        }
+
+        @keyframes grow-progress {
+            from {
+                transform: scaleX(0);
+            }
+            to {
+                transform: scaleX(1);
+            }
+        }
+
+        /* ============================================
+           Header fijo
+           ============================================ */
+        
+        .header {
+            position: sticky;
+            top: 0;
+            background: rgba(26, 26, 26, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            text-align: center;
+            z-index: 100;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .scroll-indicator {
+            margin-top: 1rem;
+            font-size: 2rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* ============================================
+           Content sections
+           ============================================ */
+        
+        .content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 4rem 2rem;
+            position: relative;
+        }
+
+        .section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            color: #667eea;
+        }
+
+        /* ============================================
+           2. FADE IN - View timeline
+           ============================================ */
+        
+        .fade-in-section {
+            background: #1a1a1a;
+            border-radius: 20px;
+            padding: 3rem;
+            margin-bottom: 2rem;
+            
+            /* Animación cuando entra en el viewport */
+            animation: fade-in linear;
+            animation-timeline: view();
+            animation-range: entry 0% cover 30%;
+        }
+
+        @keyframes fade-in {
+            from {
+                opacity: 0;
+                transform: translateY(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============================================
+           3. PARALLAX - Diferentes velocidades
+           ============================================ */
+        
+        .parallax-container {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            margin: 2rem 0;
+        }
+
+        .parallax-layer {
+            position: absolute;
+            font-size: 5rem;
+        }
+
+        /* Capa 1 - Lenta */
+        .parallax-layer-1 {
+            animation: parallax-slow linear;
+            animation-timeline: view();
+            animation-range: entry 0% cover 100%;
+        }
+
+        @keyframes parallax-slow {
+            from {
+                transform: translateY(200px);
+            }
+            to {
+                transform: translateY(-200px);
+            }
+        }
+
+        /* Capa 2 - Media */
+        .parallax-layer-2 {
+            animation: parallax-medium linear;
+            animation-timeline: view();
+            animation-range: entry 0% cover 100%;
+        }
+
+        @keyframes parallax-medium {
+            from {
+                transform: translateY(150px);
+            }
+            to {
+                transform: translateY(-150px);
+            }
+        }
+
+        /* Capa 3 - Rápida */
+        .parallax-layer-3 {
+            animation: parallax-fast linear;
+            animation-timeline: view();
+            animation-range: entry 0% cover 100%;
+        }
+
+        @keyframes parallax-fast {
+            from {
+                transform: translateY(100px);
+            }
+            to {
+                transform: translateY(-100px);
+            }
+        }
+
+        /* ============================================
+           4. ROTATE - Rotación al scrollear
+           ============================================ */
+        
+        .rotate-box {
+            width: 200px;
+            height: 200px;
+            margin: 2rem auto;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            
+            animation: rotate-on-scroll linear;
+            animation-timeline: view();
+            animation-range: entry 0% cover 100%;
+        }
+
+        @keyframes rotate-on-scroll {
+            from {
+                transform: rotate(0deg) scale(0.5);
+                opacity: 0;
+            }
+            to {
+                transform: rotate(720deg) scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* ============================================
+           5. SCALE - Escala progresiva
+           ============================================ */
+        
+        .scale-box {
+            width: 100%;
+            max-width: 600px;
+            margin: 2rem auto;
+            background: linear-gradient(135deg, #4ade80, #10b981);
+            border-radius: 20px;
+            padding: 3rem;
+            text-align: center;
+            
+            animation: scale-up linear;
+            animation-timeline: view();
+            animation-range: entry 0% cover 50%;
+        }
+
+        @keyframes scale-up {
+            from {
+                transform: scale(0.3);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* ============================================
+           6. SLIDE IN - Entrada lateral
+           ============================================ */
+        
+        .slide-in-left {
+            animation: slide-from-left linear;
+            animation-timeline: view();
+            animation-range: entry 0% cover 40%;
+        }
+
+        @keyframes slide-from-left {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .slide-in-right {
+            animation: slide-from-right linear;
+            animation-timeline: view();
+            animation-range: entry 0% cover 40%;
+        }
+
+        @keyframes slide-from-right {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* ============================================
+           7. NUMBER COUNTER - Contador animado
+           ============================================ */
+        
+        .counter-box {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 20px;
+            padding: 3rem;
+            text-align: center;
+            margin: 2rem auto;
+            max-width: 400px;
+        }
+
+        .counter {
+            font-size: 5rem;
+            font-weight: bold;
+            animation: count-up linear;
+            animation-timeline: view();
+            animation-range: entry 0% cover 50%;
+        }
+
+        @keyframes count-up {
+            from {
+                opacity: 0;
+                transform: scale(0);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* ============================================
+           Code examples
+           ============================================ */
+        
+        .code-example {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            margin: 1rem 0;
+            line-height: 1.6;
+        }
+
+        .code-comment {
+            color: #888;
+        }
+
+        .code-keyword {
+            color: #f093fb;
+        }
+
+        .code-value {
+            color: #4ade80;
+        }
+
+        /* ============================================
+           Info boxes
+           ============================================ */
+        
+        .info-box {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid #667eea;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+        }
+
+        .info-box h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .comparison-grid {
+            display: grid;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        @media (min-width: 768px) {
+            .comparison-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .comparison-item {
+            background: #2a2a2a;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .comparison-item.old {
+            border-left: 4px solid #ef4444;
+        }
+
+        .comparison-item.new {
+            border-left: 4px solid #4ade80;
+        }
+
+        .comparison-item h4 {
+            margin-bottom: 0.5rem;
+        }
+
+        .comparison-item.old h4 {
+            color: #ef4444;
+        }
+
+        .comparison-item.new h4 {
+            color: #4ade80;
+        }
+
+        /* ============================================
+           Grid de ejemplos
+           ============================================ */
+        
+        .examples-grid {
+            display: grid;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        @media (min-width: 768px) {
+            .examples-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .example-card {
+            background: #1a1a1a;
+            border-radius: 15px;
+            padding: 2rem;
+            border: 2px solid #2a2a2a;
+            transition: border-color 0.3s;
+        }
+
+        .example-card:hover {
+            border-color: #667eea;
+        }
+
+        .example-card h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        /* Footer */
+        .footer {
+            background: #1a1a1a;
+            padding: 3rem;
+            text-align: center;
+            margin-top: 4rem;
+        }
+
+        .footer h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        /* Browser support warning */
+        .browser-warning {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #ef4444;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            max-width: 300px;
+            display: none;
+            z-index: 1000;
+        }
+
+        @supports not (animation-timeline: scroll()) {
+            .browser-warning {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Progress bar -->
+    <div class="progress-bar"></div>
+
+    <!-- Header -->
+    <div class="header">
+        <h1>🎢 Scroll-Driven Animations</h1>
+        <p>Animaciones controladas por la barra de scroll</p>
+        <div class="scroll-indicator">👇 Scrollea hacia abajo 👇</div>
+    </div>
+
+    <div class="content">
+        <!-- Intro -->
+        <div class="section">
+            <div class="info-box">
+                <h3>💡 ¿Qué son?</h3>
+                <p>
+                    Las <strong>Scroll-Driven Animations</strong> son animaciones que progresan según 
+                    la posición del scroll, en lugar del tiempo. Es como un editor de video: 
+                    la barra de desplazamiento controla el progreso de la animación.
+                </p>
+            </div>
+
+            <div class="comparison-grid">
+                <div class="comparison-item old">
+                    <h4>❌ Antes (con JavaScript)</h4>
+                    <div class="code-example">
+<span class="code-comment">// Necesitabas JS</span>
+window.addEventListener('scroll', () => {
+  let progress = window.scrollY / 
+    document.body.scrollHeight;
+  element.style.transform = 
+    `translateY($&#123;progress * 100}px)`;
+});
+                    </div>
+                </div>
+
+                <div class="comparison-item new">
+                    <h4>✅ Ahora (solo CSS)</h4>
+                    <div class="code-example">
+<span class="code-comment">/* Solo CSS! */</span>
+<span class="code-keyword">.element</span> {
+  <span class="code-keyword">animation</span>: <span class="code-value">move</span> linear;
+  <span class="code-keyword">animation-timeline</span>: <span class="code-value">scroll()</span>;
+}
+
+<span class="code-keyword">@keyframes</span> move {
+  <span class="code-keyword">to</span> { transform: translateY(100px); }
+}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ejemplo 1: Fade In -->
+        <div class="section">
+            <h2>1️⃣ Fade In al entrar</h2>
+            <div class="fade-in-section">
+                <h3>✨ Esta caja aparece gradualmente</h3>
+                <p>Usa <code>animation-timeline: view()</code> para animarse cuando entra en el viewport.</p>
+                
+                <div class="code-example">
+<span class="code-keyword">.fade-in-section</span> {
+  <span class="code-keyword">animation</span>: <span class="code-value">fade-in</span> linear;
+  <span class="code-keyword">animation-timeline</span>: <span class="code-value">view()</span>;
+  <span class="code-keyword">animation-range</span>: <span class="code-value">entry 0% cover 30%</span>;
+}
+
+<span class="code-keyword">@keyframes</span> fade-in {
+  <span class="code-keyword">from</span> {
+    opacity: 0;
+    transform: translateY(100px);
+  }
+  <span class="code-keyword">to</span> {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+                </div>
+            </div>
+
+            <div class="fade-in-section">
+                <h3>🎨 Otra caja que aparece</h3>
+                <p>Cada elemento se anima independientemente según su posición en el scroll.</p>
+            </div>
+
+            <div class="fade-in-section">
+                <h3>🚀 Y otra más!</h3>
+                <p>Sigue scrolleando para ver más efectos increíbles.</p>
+            </div>
+        </div>
+
+        <!-- Ejemplo 2: Parallax -->
+        <div class="section">
+            <h2>2️⃣ Efecto Parallax</h2>
+            <p style="margin-bottom: 2rem;">
+                Diferentes capas se mueven a diferentes velocidades, creando profundidad.
+            </p>
+
+            <div class="parallax-container">
+                <div class="parallax-layer parallax-layer-1">🌙</div>
+                <div class="parallax-layer parallax-layer-2">⭐</div>
+                <div class="parallax-layer parallax-layer-3">🚀</div>
+            </div>
+
+            <div class="code-example">
+<span class="code-comment">/* Capa lenta */</span>
+<span class="code-keyword">.layer-1</span> {
+  <span class="code-keyword">animation</span>: <span class="code-value">parallax-slow</span> linear;
+  <span class="code-keyword">animation-timeline</span>: <span class="code-value">view()</span>;
+}
+
+<span class="code-keyword">@keyframes</span> parallax-slow {
+  <span class="code-keyword">from</span> { transform: translateY(200px); }
+  <span class="code-keyword">to</span> { transform: translateY(-200px); }
+}
+            </div>
+        </div>
+
+        <!-- Ejemplo 3: Rotate -->
+        <div class="section">
+            <h2>3️⃣ Rotación al scrollear</h2>
+            <div class="rotate-box">🎯</div>
+            
+            <div class="code-example">
+<span class="code-keyword">.rotate-box</span> {
+  <span class="code-keyword">animation</span>: <span class="code-value">rotate-on-scroll</span> linear;
+  <span class="code-keyword">animation-timeline</span>: <span class="code-value">view()</span>;
+}
+
+<span class="code-keyword">@keyframes</span> rotate-on-scroll {
+  <span class="code-keyword">from</span> {
+    transform: rotate(0deg) scale(0.5);
+  }
+  <span class="code-keyword">to</span> {
+    transform: rotate(720deg) scale(1);
+  }
+}
+            </div>
+        </div>
+
+        <!-- Ejemplo 4: Scale -->
+        <div class="section">
+            <h2>4️⃣ Escala progresiva</h2>
+            <div class="scale-box">
+                <h3>📈 Creciendo</h3>
+                <p>Esta caja crece desde pequeña hasta su tamaño completo</p>
+            </div>
+        </div>
+
+        <!-- Ejemplo 5: Slides -->
+        <div class="section">
+            <h2>5️⃣ Entrada lateral</h2>
+            
+            <div class="examples-grid">
+                <div class="example-card slide-in-left">
+                    <h3>⬅️ Desde la izquierda</h3>
+                    <p>Este elemento entra deslizándose desde la izquierda.</p>
+                </div>
+
+                <div class="example-card slide-in-right">
+                    <h3>Desde la derecha ➡️</h3>
+                    <p>Este elemento entra deslizándose desde la derecha.</p>
+                </div>
+
+                <div class="example-card slide-in-left">
+                    <h3>⬅️ Más elementos</h3>
+                    <p>Puedes usar el mismo efecto en múltiples elementos.</p>
+                </div>
+
+                <div class="example-card slide-in-right">
+                    <h3>Más elementos ➡️</h3>
+                    <p>Cada uno se anima cuando entra en el viewport.</p>
+                </div>
+            </div>
+
+            <div class="code-example">
+<span class="code-keyword">.slide-in-left</span> {
+  <span class="code-keyword">animation</span>: <span class="code-value">slide-from-left</span> linear;
+  <span class="code-keyword">animation-timeline</span>: <span class="code-value">view()</span>;
+  <span class="code-keyword">animation-range</span>: <span class="code-value">entry 0% cover 40%</span>;
+}
+
+<span class="code-keyword">@keyframes</span> slide-from-left {
+  <span class="code-keyword">from</span> { transform: translateX(-100%); }
+  <span class="code-keyword">to</span> { transform: translateX(0); }
+}
+            </div>
+        </div>
+
+        <!-- Ejemplo 6: Counter -->
+        <div class="section">
+            <h2>6️⃣ Contador animado</h2>
+            <div class="counter-box">
+                <div class="counter">🎯</div>
+                <p>Efecto de aparición dramática</p>
+            </div>
+        </div>
+
+        <!-- Resumen -->
+        <div class="section">
+            <div class="info-box">
+                <h3>🎯 Tipos de Timeline</h3>
+                <div class="code-example">
+<span class="code-comment">/* Basado en el scroll del root (body) */</span>
+<span class="code-keyword">animation-timeline</span>: <span class="code-value">scroll(root)</span>;
+
+<span class="code-comment">/* Basado en el contenedor con scroll más cercano */</span>
+<span class="code-keyword">animation-timeline</span>: <span class="code-value">scroll(nearest)</span>;
+
+<span class="code-comment">/* Basado en la visibilidad del elemento */</span>
+<span class="code-keyword">animation-timeline</span>: <span class="code-value">view()</span>;
+
+<span class="code-comment">/* Scroll vertical (block) */</span>
+<span class="code-keyword">animation-timeline</span>: <span class="code-value">scroll(block)</span>;
+
+<span class="code-comment">/* Scroll horizontal (inline) */</span>
+<span class="code-keyword">animation-timeline</span>: <span class="code-value">scroll(inline)</span>;
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <h2>🎉 ¡Fin del Demo!</h2>
+        <p>Vuelve a scrollear hacia arriba para ver todas las animaciones de nuevo</p>
+        <p style="margin-top: 1rem; opacity: 0.8;">
+            Todas estas animaciones funcionan con CSS puro, sin JavaScript
+        </p>
+    </div>
+
+    <!-- Browser warning -->
+    <div class="browser-warning">
+        ⚠️ <strong>Aviso:</strong> Tu navegador no soporta scroll-driven animations. 
+        Usa Chrome 115+, Edge 115+, o Safari 17.5+ para ver el demo completo.
+    </div>
+
+    <script>
+        setTimeout(() => {
+            alert('🎢 SCROLL-DRIVEN ANIMATIONS\n\n' +
+                  '📍 Observa la barra de progreso arriba\n' +
+                  '   Se llena según scrolleas\n\n' +
+                  '👇 Ahora scrollea hacia abajo y observa:\n\n' +
+                  '1️⃣ Cajas que aparecen gradualmente\n' +
+                  '2️⃣ Efecto parallax con emojis\n' +
+                  '3️⃣ Rotaciones animadas\n' +
+                  '4️⃣ Escalas progresivas\n' +
+                  '5️⃣ Entradas laterales\n' +
+                  '6️⃣ Y más efectos!\n\n' +
+                  '🎯 TODO controlado por el SCROLL\n' +
+                  '✨ Sin una línea de JavaScript!');
+        }, 1000);
+    </script>
+</body>
+</html>

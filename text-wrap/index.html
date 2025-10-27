@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>text-wrap: balance Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0f0f0f;
+            color: white;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: #1a1a1a;
+            border-radius: 10px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .intro {
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .intro h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .editor-section {
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .editor-section h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 1rem;
+            background: #2a2a2a;
+            color: white;
+            border: 2px solid #444;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .presets {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .preset-btn {
+            padding: 0.5rem 1rem;
+            background: #2a2a2a;
+            color: white;
+            border: 2px solid #444;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .preset-btn:hover {
+            border-color: #667eea;
+            background: #667eea;
+        }
+
+        .comparison-container {
+            display: grid;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 1000px) {
+            .comparison-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .demo-box {
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 10px;
+            border: 3px solid;
+            min-height: 400px;
+        }
+
+        .demo-box.without {
+            border-color: #ef4444;
+        }
+
+        .demo-box.with {
+            border-color: #4ade80;
+        }
+
+        .demo-box h2 {
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .demo-box.without h2 {
+            color: #ef4444;
+        }
+
+        .demo-box.with h2 {
+            color: #4ade80;
+        }
+
+        .code-label {
+            text-align: center;
+            padding: 0.8rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+        }
+
+        .code-label.bad {
+            background: rgba(239, 68, 68, 0.2);
+            border: 2px solid #ef4444;
+            color: #ef4444;
+        }
+
+        .code-label.good {
+            background: rgba(74, 222, 128, 0.2);
+            border: 2px solid #4ade80;
+            color: #4ade80;
+        }
+
+        .code-block {
+            background: #2a2a2a;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .code-keyword {
+            color: #f093fb;
+        }
+
+        .code-value {
+            color: #4ade80;
+        }
+
+        /* El contenedor del título */
+        .title-container {
+            background: #2a2a2a;
+            padding: 2rem;
+            border-radius: 10px;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Título SIN balance */
+        .title-without {
+            font-size: 2.5rem;
+            font-weight: bold;
+            line-height: 1.2;
+            max-width: 500px;
+            text-wrap: wrap; /* Normal wrapping */
+        }
+
+        /* Título CON balance */
+        .title-with {
+            font-size: 2.5rem;
+            font-weight: bold;
+            line-height: 1.2;
+            max-width: 500px;
+            text-wrap: balance; /* ✨ La magia */
+        }
+
+        .line-counter {
+            text-align: center;
+            margin-top: 1rem;
+            padding: 0.5rem;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        .visual-guide {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #2a2a2a;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .visual-guide.problem {
+            border-left: 4px solid #ef4444;
+        }
+
+        .visual-guide.solution {
+            border-left: 4px solid #4ade80;
+        }
+
+        .examples-section {
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .examples-section h2 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .examples-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .examples-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .example-card {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+
+        .example-card h3 {
+            color: #4ade80;
+            margin-bottom: 1rem;
+            text-wrap: balance;
+        }
+
+        .example-card.bad h3 {
+            color: #ef4444;
+            text-wrap: wrap;
+        }
+
+        .example-card .label {
+            display: inline-block;
+            padding: 0.3rem 0.6rem;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .example-card.bad .label {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .example-card.good .label {
+            background: rgba(74, 222, 128, 0.2);
+            color: #4ade80;
+        }
+
+        .values-section {
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .values-section h2 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .values-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        @media (min-width: 768px) {
+            .values-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+        }
+
+        .value-box {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .value-box code {
+            display: block;
+            color: #4ade80;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .value-box p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .best-practices {
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .best-practices h2 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .practice-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        @media (min-width: 768px) {
+            .practice-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .practice-box {
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+
+        .practice-box.do {
+            background: rgba(74, 222, 128, 0.1);
+            border: 2px solid #4ade80;
+        }
+
+        .practice-box.dont {
+            background: rgba(239, 68, 68, 0.1);
+            border: 2px solid #ef4444;
+        }
+
+        .practice-box h3 {
+            margin-bottom: 1rem;
+        }
+
+        .practice-box.do h3 {
+            color: #4ade80;
+        }
+
+        .practice-box.dont h3 {
+            color: #ef4444;
+        }
+
+        .practice-box ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .practice-box li {
+            margin-bottom: 0.5rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .practice-box.do li::before {
+            content: "✅";
+            position: absolute;
+            left: 0;
+        }
+
+        .practice-box.dont li::before {
+            content: "❌";
+            position: absolute;
+            left: 0;
+        }
+
+        .browser-support {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 2rem;
+        }
+
+        .browser-support h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .browser-list {
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .browser-item {
+            padding: 0.8rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .browser-item.supported {
+            background: rgba(74, 222, 128, 0.1);
+        }
+
+        .browser-item.not-supported {
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .highlight-box {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid #667eea;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .highlight-box strong {
+            color: #667eea;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📐 text-wrap: balance</h1>
+        <p>Títulos equilibrados automáticamente</p>
+    </div>
+
+    <div class="intro">
+        <h2>🎯 El Problema: Líneas Huérfanas</h2>
+        <p>
+            Sin <code>text-wrap: balance</code>, los títulos largos pueden terminar con una sola palabra 
+            en la última línea (líneas huérfanas o viudas), lo que se ve poco profesional.
+        </p>
+        <p style="margin-top: 0.5rem;">
+            <code>text-wrap: balance</code> redistribuye automáticamente las palabras para que 
+            todas las líneas tengan una longitud similar. ¡Una sola línea de CSS!
+        </p>
+    </div>
+
+    <!-- Editor interactivo -->
+    <div class="editor-section">
+        <h3>✏️ Editor Interactivo</h3>
+        <p style="margin-bottom: 1rem; opacity: 0.8;">
+            Escribe tu propio texto o usa uno de los ejemplos predefinidos:
+        </p>
+        <textarea 
+            class="text-input" 
+            id="customText"
+            placeholder="Escribe tu título aquí..."
+        >Este es un Título Increíblemente Largo Que Termina Con Una Palabra Sola</textarea>
+        
+        <div class="presets">
+            <button class="preset-btn" onclick="setPreset('Este es un Título Increíblemente Largo Que Termina Con Una Palabra Sola')">
+                Ejemplo 1
+            </button>
+            <button class="preset-btn" onclick="setPreset('La Revolución de CSS Moderno y Sus Nuevas Características Increíbles')">
+                Ejemplo 2
+            </button>
+            <button class="preset-btn" onclick="setPreset('Cómo Crear Diseños Web Profesionales Sin JavaScript Usando Solo CSS')">
+                Ejemplo 3
+            </button>
+            <button class="preset-btn" onclick="setPreset('Aprende Desarrollo Web Frontend Desde Cero Con Este Curso')">
+                Ejemplo 4
+            </button>
+            <button class="preset-btn" onclick="setPreset('Texto Corto')">
+                Texto Corto
+            </button>
+        </div>
+    </div>
+
+    <!-- Comparación de TODOS los valores -->
+    <div class="comparison-container" style="grid-template-columns: 1fr;">
+        <h2 style="text-align: center; color: #667eea; margin-bottom: 1rem;">
+            📊 Comparación de TODOS los valores de text-wrap
+        </h2>
+    </div>
+
+    <!-- Grid de comparación -->
+    <div style="display: grid; gap: 1.5rem; margin-bottom: 2rem;">
+        <!-- 1. WRAP (default) -->
+        <div class="demo-box without">
+            <h2>1️⃣ text-wrap: wrap (Default)</h2>
+            
+            <div class="code-label" style="background: rgba(102, 126, 234, 0.2); border-color: #667eea; color: #667eea;">
+                Normal - El comportamiento por defecto
+            </div>
+
+            <div class="code-block">
+<span class="code-keyword">h1</span> {
+  <span class="code-keyword">text-wrap</span>: <span class="code-value">wrap</span>;
+  <span style="color: #888;">/* Comportamiento normal de CSS */</span>
+}
+            </div>
+
+            <div class="title-container">
+                <h1 class="title-without" id="titleWrap" style="text-wrap: wrap;">
+                    Este es un Título Increíblemente Largo Que Termina Con Una Palabra Sola
+                </h1>
+            </div>
+
+            <div class="visual-guide" style="border-left-color: #667eea;">
+                <strong style="color: #667eea;">📝 Comportamiento:</strong> Wrapping estándar. 
+                Corta líneas basándose en el ancho disponible, sin optimización. 
+                Puede resultar en líneas huérfanas.
+            </div>
+        </div>
+
+        <!-- 2. BALANCE -->
+        <div class="demo-box with">
+            <h2>2️⃣ text-wrap: balance ⭐</h2>
+            
+            <div class="code-label good">
+                ⭐ Mejor para TÍTULOS - Equilibra TODAS las líneas
+            </div>
+
+            <div class="code-block">
+<span class="code-keyword">h1</span> {
+  <span class="code-keyword">text-wrap</span>: <span class="code-value">balance</span>;
+  <span style="color: #888;">/* ✨ Equilibra todas las líneas */</span>
+}
+            </div>
+
+            <div class="title-container">
+                <h1 class="title-with" id="titleBalance">
+                    Este es un Título Increíblemente Largo Que Termina Con Una Palabra Sola
+                </h1>
+            </div>
+
+            <div class="visual-guide solution">
+                <strong style="color: #4ade80;">✅ Mejor para:</strong> Títulos cortos (h1, h2, h3). 
+                Redistribuye palabras para que TODAS las líneas tengan longitud similar.
+                <strong>Limitado a 6 líneas</strong> por performance.
+            </div>
+        </div>
+
+        <!-- 3. PRETTY -->
+        <div class="demo-box" style="border-color: #f093fb;">
+            <h2 style="color: #f093fb;">3️⃣ text-wrap: pretty</h2>
+            
+            <div class="code-label" style="background: rgba(240, 147, 251, 0.2); border-color: #f093fb; color: #f093fb;">
+                ⭐ Mejor para PÁRRAFOS - Evita huérfanas en la última línea
+            </div>
+
+            <div class="code-block">
+<span class="code-keyword">p</span> {
+  <span class="code-keyword">text-wrap</span>: <span class="code-value">pretty</span>;
+  <span style="color: #888;">/* Evita líneas huérfanas */</span>
+}
+            </div>
+
+            <div class="title-container">
+                <div id="titlePretty" style="text-wrap: pretty; font-size: 1.1rem; line-height: 1.6; max-width: 600px; text-align: left;">
+                    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+                </div>
+            </div>
+
+            <div class="visual-guide" style="border-left-color: #f093fb;">
+                <strong style="color: #f093fb;">✅ Mejor para:</strong> Párrafos largos. 
+                Solo optimiza la <strong>última línea</strong> para evitar que quede una palabra sola.
+                Menos costoso que balance. <strong>Sin límite de líneas.</strong>
+            </div>
+        </div>
+
+        <!-- 4. NOWRAP -->
+        <div class="demo-box" style="border-color: #f59e0b;">
+            <h2 style="color: #f59e0b;">4️⃣ text-wrap: nowrap</h2>
+            
+            <div class="code-label" style="background: rgba(245, 158, 11, 0.2); border-color: #f59e0b; color: #f59e0b;">
+                No corta líneas - Todo en una línea
+            </div>
+
+            <div class="code-block">
+<span class="code-keyword">.no-wrap</span> {
+  <span class="code-keyword">text-wrap</span>: <span class="code-value">nowrap</span>;
+  <span style="color: #888;">/* Igual que white-space: nowrap */</span>
+}
+            </div>
+
+            <div class="title-container" style="overflow-x: auto;">
+                <h1 id="titleNowrap" style="text-wrap: nowrap; white-space: nowrap;">
+                    Este es un Título Increíblemente Largo Que Termina Con Una Palabra Sola
+                </h1>
+            </div>
+
+            <div class="visual-guide" style="border-left-color: #f59e0b;">
+                <strong style="color: #f59e0b;">✅ Mejor para:</strong> Etiquetas, badges, 
+                elementos de navegación que no deben cortarse. 
+                <strong>Causa overflow horizontal.</strong>
+            </div>
+        </div>
+
+        <!-- 5. STABLE -->
+        <div class="demo-box" style="border-color: #8b5cf6;">
+            <h2 style="color: #8b5cf6;">5️⃣ text-wrap: stable</h2>
+            
+            <div class="code-label" style="background: rgba(139, 92, 246, 0.2); border-color: #8b5cf6; color: #8b5cf6;">
+                Estable durante edición - Para contenido editable
+            </div>
+
+            <div class="code-block">
+<span class="code-keyword">[contenteditable]</span> {
+  <span class="code-keyword">text-wrap</span>: <span class="code-value">stable</span>;
+  <span style="color: #888;">/* No reflow al escribir */</span>
+}
+            </div>
+
+            <div class="title-container">
+                <div id="titleStable" contenteditable="true" style="text-wrap: stable; font-size: 1.5rem; line-height: 1.4; max-width: 500px; border: 2px dashed #8b5cf6; padding: 1rem; cursor: text;">
+                    Haz clic aquí y edita este texto. Observa que no hay re-flow molesto mientras escribes.
+                </div>
+            </div>
+
+            <div class="visual-guide" style="border-left-color: #8b5cf6;">
+                <strong style="color: #8b5cf6;">✅ Mejor para:</strong> Campos editables (contenteditable). 
+                Evita que el texto "salte" mientras el usuario escribe.
+                <strong>Pruébalo editando el texto arriba! 👆</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="highlight-box">
+        <strong>🎯 Resumen rápido:</strong><br>
+        Títulos = <code>balance</code> | 
+        Párrafos = <code>pretty</code> | 
+        No cortar = <code>nowrap</code> | 
+        Editable = <code>stable</code>
+    </div>
+
+    <!-- Valores disponibles -->
+    <div class="values-section">
+        <h2>📚 Valores de text-wrap</h2>
+        <div class="values-grid">
+            <div class="value-box">
+                <code>wrap</code>
+                <p>Normal (default). Corta líneas normalmente.</p>
+            </div>
+            <div class="value-box">
+                <code>nowrap</code>
+                <p>No corta líneas. Todo en una línea.</p>
+            </div>
+            <div class="value-box">
+                <code>balance</code>
+                <p>Equilibra todas las líneas. Para títulos.</p>
+            </div>
+            <div class="value-box">
+                <code>pretty</code>
+                <p>Evita huérfanas en la última línea. Para párrafos.</p>
+            </div>
+            <div class="value-box">
+                <code>stable</code>
+                <p>Mantiene estabilidad durante edición.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ejemplos reales -->
+    <div class="examples-section">
+        <h2>🎨 Ejemplos del Mundo Real</h2>
+        <div class="examples-grid">
+            <div class="example-card bad">
+                <span class="label">❌ Sin balance</span>
+                <h3>La Guía Definitiva Para Aprender CSS Moderno y Sus Nuevas Características</h3>
+            </div>
+
+            <div class="example-card good">
+                <span class="label">✅ Con balance</span>
+                <h3>La Guía Definitiva Para Aprender CSS Moderno y Sus Nuevas Características</h3>
+            </div>
+
+            <div class="example-card bad">
+                <h3>Cómo Crear Diseños Web Responsive Que Se Vean Increíbles en Cualquier Dispositivo</h3>
+            </div>
+
+            <div class="example-card good">
+                <h3>Cómo Crear Diseños Web Responsive Que Se Vean Increíbles en Cualquier Dispositivo</h3>
+            </div>
+
+            <div class="example-card bad">
+                <h3>Aprende JavaScript Desde Cero Con Este Curso Completo y Gratuito</h3>
+            </div>
+
+            <div class="example-card good">
+                <h3>Aprende JavaScript Desde Cero Con Este Curso Completo y Gratuito</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mejores prácticas -->
+    <div class="best-practices">
+        <h2>💡 Mejores Prácticas</h2>
+        <div class="practice-grid">
+            <div class="practice-box do">
+                <h3>✅ USAR en:</h3>
+                <ul>
+                    <li>Títulos (h1, h2, h3)</li>
+                    <li>Subtítulos</li>
+                    <li>Citas destacadas</li>
+                    <li>Botones con texto largo</li>
+                    <li>Cards con títulos</li>
+                    <li>Texto de 6 líneas o menos</li>
+                </ul>
+            </div>
+
+            <div class="practice-box dont">
+                <h3>❌ NO USAR en:</h3>
+                <ul>
+                    <li>Párrafos largos (usa pretty)</li>
+                    <li>Texto de más de 6 líneas</li>
+                    <li>Contenido que cambia mucho</li>
+                    <li>Texto generado dinámicamente</li>
+                    <li>Listas de elementos</li>
+                    <li>Navegación</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="code-block" style="margin-top: 1.5rem;">
+<span style="color: #888;">/* ✅ Patrón recomendado */</span>
+<span class="code-keyword">h1, h2, h3, blockquote</span> {
+  <span class="code-keyword">text-wrap</span>: <span class="code-value">balance</span>;
+  <span class="code-keyword">max-width</span>: <span class="code-value">60ch</span>; <span style="color: #888;">/* Limita ancho */</span>
+}
+
+<span style="color: #888;">/* ✅ Para párrafos, usa pretty */</span>
+<span class="code-keyword">p</span> {
+  <span class="code-keyword">text-wrap</span>: <span class="code-value">pretty</span>;
+}
+        </div>
+    </div>
+
+    <!-- Soporte -->
+    <div class="browser-support">
+        <h3>🌐 Soporte de Navegadores</h3>
+        <div class="browser-list">
+            <div class="browser-item supported">
+                <span style="font-size: 1.5rem;">✅</span>
+                <strong>Chrome 114+</strong> (Mayo 2023)
+            </div>
+            <div class="browser-item supported">
+                <span style="font-size: 1.5rem;">✅</span>
+                <strong>Edge 114+</strong> (Mayo 2023)
+            </div>
+            <div class="browser-item not-supported">
+                <span style="font-size: 1.5rem;">⚠️</span>
+                <strong>Safari</strong> - Aún no soportado
+            </div>
+            <div class="browser-item not-supported">
+                <span style="font-size: 1.5rem;">⚠️</span>
+                <strong>Firefox</strong> - Aún no soportado
+            </div>
+        </div>
+        <p style="margin-top: 1rem; opacity: 0.8; font-size: 0.9rem;">
+            💡 <strong>Fallback:</strong> Si el navegador no lo soporta, simplemente usa wrapping normal. 
+            Es una mejora progresiva.
+        </p>
+    </div>
+
+    <script>
+        const customTextArea = document.getElementById('customText');
+        const titleWrap = document.getElementById('titleWrap');
+        const titleBalance = document.getElementById('titleBalance');
+        const titleNowrap = document.getElementById('titleNowrap');
+
+        // Actualizar títulos cuando cambia el texto
+        customTextArea.addEventListener('input', () => {
+            const text = customTextArea.value;
+            titleWrap.textContent = text;
+            titleBalance.textContent = text;
+            titleNowrap.textContent = text;
+        });
+
+        // Función para los presets
+        function setPreset(text) {
+            customTextArea.value = text;
+            titleWrap.textContent = text;
+            titleBalance.textContent = text;
+            titleNowrap.textContent = text;
+        }
+
+        // Alert inicial
+        setTimeout(() => {
+            alert('📐 text-wrap: balance\n\n' +
+                  '👀 OBSERVA LA DIFERENCIA:\n\n' +
+                  '❌ IZQUIERDA (sin balance):\n' +
+                  '   Última línea con una sola palabra\n' +
+                  '   Se ve desbalanceado\n' +
+                  '   Poco profesional\n\n' +
+                  '✅ DERECHA (con balance):\n' +
+                  '   Líneas equilibradas\n' +
+                  '   Mejor distribución\n' +
+                  '   Más profesional\n\n' +
+                  '✏️ Edita el texto arriba\n' +
+                  'o prueba los ejemplos predefinidos!\n\n' +
+                  '🎯 La diferencia es sutil pero IMPORTANTE');
+        }, 1000);
+    </script>
+</body>
+</html>

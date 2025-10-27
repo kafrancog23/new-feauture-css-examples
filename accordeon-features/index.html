@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acordeón Exclusivo: name vs JavaScript</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0f0f0f;
+            color: white;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: #1a1a1a;
+            border-radius: 10px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .intro {
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .intro h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .comparison-container {
+            display: grid;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 1000px) {
+            .comparison-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .demo-box {
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 10px;
+            border: 3px solid;
+        }
+
+        .demo-box.js-version {
+            border-color: #ef4444;
+        }
+
+        .demo-box.html-version {
+            border-color: #4ade80;
+        }
+
+        .demo-box h2 {
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .demo-box.js-version h2 {
+            color: #ef4444;
+        }
+
+        .demo-box.html-version h2 {
+            color: #4ade80;
+        }
+
+        .code-label {
+            text-align: center;
+            padding: 0.8rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+        }
+
+        .code-label.complex {
+            background: rgba(239, 68, 68, 0.2);
+            border: 2px solid #ef4444;
+            color: #ef4444;
+        }
+
+        .code-label.simple {
+            background: rgba(74, 222, 128, 0.2);
+            border: 2px solid #4ade80;
+            color: #4ade80;
+        }
+
+        .code-block {
+            background: #2a2a2a;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .code-comment {
+            color: #888;
+        }
+
+        .code-keyword {
+            color: #f093fb;
+        }
+
+        .code-value {
+            color: #4ade80;
+        }
+
+        .code-string {
+            color: #4facfe;
+        }
+
+        /* Estilos del acordeón */
+        details {
+            background: #2a2a2a;
+            border: 2px solid #444;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        details[open] {
+            border-color: #667eea;
+        }
+
+        summary {
+            padding: 1.2rem;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1rem;
+            user-select: none;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        summary::-webkit-details-marker {
+            display: none;
+        }
+
+        summary::after {
+            content: "▶";
+            transition: transform 0.3s ease;
+            color: #667eea;
+            font-size: 0.9rem;
+        }
+
+        details[open] summary::after {
+            transform: rotate(90deg);
+        }
+
+        summary:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        details[open] summary {
+            background: rgba(102, 126, 234, 0.2);
+            border-bottom: 2px solid #444;
+        }
+
+        .details-content {
+            padding: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .details-content h4 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .details-content p {
+            opacity: 0.9;
+        }
+
+        /* Indicador de grupo */
+        .group-indicator {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px dashed #667eea;
+            padding: 0.5rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .instructions {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid #667eea;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+        }
+
+        .stat-box {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-box .number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-box.bad .number {
+            color: #ef4444;
+        }
+
+        .stat-box.good .number {
+            color: #4ade80;
+        }
+
+        .stat-box .label {
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        /* Multiple groups demo */
+        .multiple-groups {
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .multiple-groups h2 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .groups-container {
+            display: grid;
+            gap: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .groups-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .group {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+
+        .group h3 {
+            margin-bottom: 1rem;
+            color: #4ade80;
+        }
+
+        .highlight-box {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid #667eea;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .highlight-box strong {
+            color: #667eea;
+            font-size: 1.2rem;
+        }
+
+        .browser-support {
+            background: #2a2a2a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 2rem;
+        }
+
+        .browser-support h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .browser-list {
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .browser-item {
+            padding: 0.8rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .browser-item.supported {
+            background: rgba(74, 222, 128, 0.1);
+        }
+
+        .browser-item.not-supported {
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .emoji {
+            font-size: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎯 Acordeón Exclusivo HTML</h1>
+        <p>El atributo "name" que cambió todo</p>
+    </div>
+
+    <div class="intro">
+        <h2>💡 El Descubrimiento</h2>
+        <p>
+            Antes necesitábamos JavaScript para hacer que solo un <code>&lt;details&gt;</code> 
+            estuviera abierto a la vez. Ahora, con el atributo <code>name</code>, 
+            el navegador lo hace automáticamente.
+        </p>
+    </div>
+
+    <div class="instructions">
+        <h3>🧪 Prueba esto:</h3>
+        <ol>
+            <li><strong>Abre una sección en ambos lados</strong></li>
+            <li><strong>Luego abre otra sección diferente</strong></li>
+            <li><strong>Observa:</strong> ¿La primera se cierra automáticamente?</li>
+        </ol>
+        <p style="margin-top: 1rem; opacity: 0.8;">
+            💡 Ambos funcionan igual, pero mira la diferencia de código...
+        </p>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="stats-grid">
+        <div class="stat-box bad">
+            <div class="number">~15</div>
+            <div class="label">Líneas con JavaScript</div>
+        </div>
+        <div class="stat-box good">
+            <div class="number">1</div>
+            <div class="label">Atributo HTML</div>
+        </div>
+        <div class="stat-box good">
+            <div class="number">93%</div>
+            <div class="label">Menos código</div>
+        </div>
+    </div>
+
+    <!-- Comparación -->
+    <div class="comparison-container">
+        <!-- Versión JavaScript -->
+        <div class="demo-box js-version">
+            <h2>❌ Forma Antigua (JavaScript)</h2>
+            
+            <div class="code-label complex">
+                📊 ~15 líneas de JavaScript
+            </div>
+
+            <div class="code-block">
+<span class="code-comment">// HTML normal</span>
+&lt;details&gt;
+  &lt;summary&gt;Sección 1&lt;/summary&gt;
+  &lt;p&gt;Contenido&lt;/p&gt;
+&lt;/details&gt;
+
+<span class="code-comment">// JavaScript obligatorio</span>
+<span class="code-keyword">const</span> details = 
+  document.querySelectorAll(<span class="code-string">'details'</span>);
+
+details.forEach(detail => {
+  detail.addEventListener(<span class="code-string">'toggle'</span>, () => {
+    <span class="code-keyword">if</span> (detail.open) {
+      details.forEach(other => {
+        <span class="code-keyword">if</span> (other !== detail) {
+          other.open = <span class="code-keyword">false</span>;
+        }
+      });
+    }
+  });
+});
+            </div>
+
+            <div class="group-indicator">
+                🔴 Grupo manejado con JavaScript
+            </div>
+
+            <details class="js-accordion">
+                <summary>🎨 Diseño Web</summary>
+                <div class="details-content">
+                    <h4>Fundamentos del Diseño</h4>
+                    <p>Aprende los principios básicos del diseño web, incluyendo tipografía, color, y layout. Estos fundamentos son esenciales para crear sitios web atractivos.</p>
+                </div>
+            </details>
+
+            <details class="js-accordion">
+                <summary>💻 Desarrollo Frontend</summary>
+                <div class="details-content">
+                    <h4>HTML, CSS y JavaScript</h4>
+                    <p>Domina las tecnologías fundamentales del frontend. HTML para estructura, CSS para estilos, y JavaScript para interactividad.</p>
+                </div>
+            </details>
+
+            <details class="js-accordion">
+                <summary>🚀 Performance</summary>
+                <div class="details-content">
+                    <h4>Optimización Web</h4>
+                    <p>Aprende a optimizar tu sitio web para que cargue rápido. Incluye técnicas de lazy loading, code splitting, y caché.</p>
+                </div>
+            </details>
+
+            <details class="js-accordion">
+                <summary>📱 Responsive Design</summary>
+                <div class="details-content">
+                    <h4>Diseño Adaptable</h4>
+                    <p>Crea sitios que se adapten a cualquier dispositivo. Desde móviles pequeños hasta pantallas 4K.</p>
+                </div>
+            </details>
+        </div>
+
+        <!-- Versión HTML name -->
+        <div class="demo-box html-version">
+            <h2>✅ Forma Nueva (Solo HTML)</h2>
+            
+            <div class="code-label simple">
+                📊 1 atributo HTML
+            </div>
+
+            <div class="code-block">
+<span class="code-comment">&lt;!-- Solo añade name="group" --&gt;</span>
+&lt;details <span class="code-keyword">name</span>=<span class="code-string">"faq"</span>&gt;
+  &lt;summary&gt;Sección 1&lt;/summary&gt;
+  &lt;p&gt;Contenido&lt;/p&gt;
+&lt;/details&gt;
+
+&lt;details <span class="code-keyword">name</span>=<span class="code-string">"faq"</span>&gt;
+  &lt;summary&gt;Sección 2&lt;/summary&gt;
+  &lt;p&gt;Contenido&lt;/p&gt;
+&lt;/details&gt;
+
+&lt;details <span class="code-keyword">name</span>=<span class="code-string">"faq"</span>&gt;
+  &lt;summary&gt;Sección 3&lt;/summary&gt;
+  &lt;p&gt;Contenido&lt;/p&gt;
+&lt;/details&gt;
+
+<span class="code-comment">// ¡Sin JavaScript! 🎉</span>
+            </div>
+
+            <div class="group-indicator">
+                🟢 Grupo: name="course-topics"
+            </div>
+
+            <details name="course-topics">
+                <summary>🎨 Diseño Web</summary>
+                <div class="details-content">
+                    <h4>Fundamentos del Diseño</h4>
+                    <p>Aprende los principios básicos del diseño web, incluyendo tipografía, color, y layout. Estos fundamentos son esenciales para crear sitios web atractivos.</p>
+                </div>
+            </details>
+
+            <details name="course-topics">
+                <summary>💻 Desarrollo Frontend</summary>
+                <div class="details-content">
+                    <h4>HTML, CSS y JavaScript</h4>
+                    <p>Domina las tecnologías fundamentales del frontend. HTML para estructura, CSS para estilos, y JavaScript para interactividad.</p>
+                </div>
+            </details>
+
+            <details name="course-topics">
+                <summary>🚀 Performance</summary>
+                <div class="details-content">
+                    <h4>Optimización Web</h4>
+                    <p>Aprende a optimizar tu sitio web para que cargue rápido. Incluye técnicas de lazy loading, code splitting, y caché.</p>
+                </div>
+            </details>
+
+            <details name="course-topics">
+                <summary>📱 Responsive Design</summary>
+                <div class="details-content">
+                    <h4>Diseño Adaptable</h4>
+                    <p>Crea sitios que se adapten a cualquier dispositivo. Desde móviles pequeños hasta pantallas 4K.</p>
+                </div>
+            </details>
+        </div>
+    </div>
+
+    <div class="highlight-box">
+        <strong>🎉 Resultado:</strong> Mismo comportamiento, 93% menos código
+    </div>
+
+    <!-- Múltiples grupos -->
+    <div class="multiple-groups">
+        <h2>🎯 Múltiples Grupos Independientes</h2>
+        <p style="text-align: center; margin-bottom: 1.5rem; opacity: 0.8;">
+            Puedes tener varios grupos con diferentes nombres. Cada grupo es independiente.
+        </p>
+
+        <div class="groups-container">
+            <div class="group">
+                <h3>📚 Grupo "faq"</h3>
+                <div class="group-indicator" style="border-color: #f093fb;">
+                    🔵 name="faq"
+                </div>
+
+                <details name="faq">
+                    <summary>¿Qué es HTML?</summary>
+                    <div class="details-content">
+                        <p>HTML es el lenguaje de marcado estándar para crear páginas web.</p>
+                    </div>
+                </details>
+
+                <details name="faq">
+                    <summary>¿Qué es CSS?</summary>
+                    <div class="details-content">
+                        <p>CSS es el lenguaje de estilos que define cómo se presentan los documentos HTML.</p>
+                    </div>
+                </details>
+
+                <details name="faq">
+                    <summary>¿Qué es JavaScript?</summary>
+                    <div class="details-content">
+                        <p>JavaScript es el lenguaje de programación que hace las páginas web interactivas.</p>
+                    </div>
+                </details>
+            </div>
+
+            <div class="group">
+                <h3>🛠️ Grupo "tools"</h3>
+                <div class="group-indicator" style="border-color: #4ade80;">
+                    🟢 name="tools"
+                </div>
+
+                <details name="tools">
+                    <summary>VS Code</summary>
+                    <div class="details-content">
+                        <p>Editor de código gratuito y potente de Microsoft.</p>
+                    </div>
+                </details>
+
+                <details name="tools">
+                    <summary>Chrome DevTools</summary>
+                    <div class="details-content">
+                        <p>Herramientas de desarrollo integradas en Chrome para depurar.</p>
+                    </div>
+                </details>
+
+                <details name="tools">
+                    <summary>Figma</summary>
+                    <div class="details-content">
+                        <p>Herramienta de diseño colaborativo basada en la web.</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+
+        <div class="code-block" style="margin-top: 1.5rem;">
+<span class="code-comment">&lt;!-- Grupo 1: FAQ --&gt;</span>
+&lt;details <span class="code-keyword">name</span>=<span class="code-string">"faq"</span>&gt;...&lt;/details&gt;
+&lt;details <span class="code-keyword">name</span>=<span class="code-string">"faq"</span>&gt;...&lt;/details&gt;
+
+<span class="code-comment">&lt;!-- Grupo 2: Tools (independiente) --&gt;</span>
+&lt;details <span class="code-keyword">name</span>=<span class="code-string">"tools"</span>&gt;...&lt;/details&gt;
+&lt;details <span class="code-keyword">name</span>=<span class="code-string">"tools"</span>&gt;...&lt;/details&gt;
+        </div>
+
+        <p style="text-align: center; margin-top: 1rem; opacity: 0.8;">
+            💡 Abre elementos de ambos grupos - cada grupo mantiene su estado independiente
+        </p>
+    </div>
+
+    <!-- Soporte de navegadores -->
+    <div class="browser-support">
+        <h3>🌐 Soporte de Navegadores</h3>
+        <div class="browser-list">
+            <div class="browser-item supported">
+                <span class="emoji">✅</span>
+                <strong>Chrome 120+</strong> (Diciembre 2023)
+            </div>
+            <div class="browser-item supported">
+                <span class="emoji">✅</span>
+                <strong>Edge 120+</strong> (Diciembre 2023)
+            </div>
+            <div class="browser-item supported">
+                <span class="emoji">✅</span>
+                <strong>Safari 17.2+</strong> (Diciembre 2023)
+            </div>
+            <div class="browser-item not-supported">
+                <span class="emoji">⚠️</span>
+                <strong>Firefox</strong> - Aún no soportado (usa JavaScript como fallback)
+            </div>
+        </div>
+        <p style="margin-top: 1rem; opacity: 0.8; font-size: 0.9rem;">
+            💡 <strong>Tip:</strong> Puedes usar JavaScript como fallback para Firefox hasta que lo soporte.
+        </p>
+    </div>
+
+    <script>
+        // ============================================
+        // JavaScript SOLO para el lado izquierdo (demo)
+        // ============================================
+        
+        const jsAccordions = document.querySelectorAll('.js-accordion');
+        
+        jsAccordions.forEach(detail => {
+            detail.addEventListener('toggle', () => {
+                if (detail.open) {
+                    jsAccordions.forEach(other => {
+                        if (other !== detail) {
+                            other.open = false;
+                        }
+                    });
+                }
+            });
+        });
+
+        // Alert inicial
+        setTimeout(() => {
+            alert('🎯 ACORDEÓN EXCLUSIVO\n\n' +
+                  '🧪 PRUEBA ESTO:\n\n' +
+                  '1. Abre una sección en ambos lados\n' +
+                  '2. Luego abre otra sección diferente\n' +
+                  '3. Observa: la primera se cierra automáticamente\n\n' +
+                  '❌ IZQUIERDA: ~15 líneas de JavaScript\n' +
+                  '✅ DERECHA: 1 atributo HTML (name="group")\n\n' +
+                  '🎉 Mismo resultado, 93% menos código!\n\n' +
+                  '📚 Más abajo verás grupos independientes.');
+        }, 1000);
+    </script>
+</body>
+</html>

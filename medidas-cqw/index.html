@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Container Query Units - Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0f0f0f;
+            color: white;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: #667eea;
+        }
+
+        .intro {
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .intro h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .comparison-grid {
+            display: grid;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 900px) {
+            .comparison-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .demo-section {
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+
+        .demo-section h3 {
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .demo-section.viewport {
+            border: 3px solid #f093fb;
+        }
+
+        .demo-section.viewport h3 {
+            color: #f093fb;
+        }
+
+        .demo-section.container {
+            border: 3px solid #4ade80;
+        }
+
+        .demo-section.container h3 {
+            color: #4ade80;
+        }
+
+        .resizable-wrapper {
+            background: #2a2a2a;
+            border: 2px dashed #667eea;
+            padding: 1rem;
+            border-radius: 10px;
+            resize: horizontal;
+            overflow: auto;
+            min-width: 200px;
+            max-width: 100%;
+            position: relative;
+        }
+
+        .resize-label {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #667eea;
+            padding: 0.3rem 0.6rem;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        /* 🔴 VIEWPORT UNITS - Se basa en el tamaño de la PANTALLA */
+        .card-viewport {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 2vw; /* viewport width */
+            border-radius: 10px;
+        }
+
+        .card-viewport h4 {
+            font-size: 3vw; /* viewport width */
+            margin-bottom: 1vw;
+        }
+
+        .card-viewport p {
+            font-size: 1.5vw; /* viewport width */
+            line-height: 1.5;
+        }
+
+        .card-viewport .emoji {
+            font-size: 5vw; /* viewport width */
+            margin-bottom: 1vw;
+        }
+
+        /* 🟢 CONTAINER QUERY UNITS - Se basa en el CONTENEDOR */
+        .container-parent {
+            container-type: inline-size;
+            container-name: demo;
+        }
+
+        .card-container {
+            background: linear-gradient(135deg, #4ade80 0%, #10b981 100%);
+            padding: 5cqw; /* container query width */
+            border-radius: 10px;
+        }
+
+        .card-container h4 {
+            font-size: 8cqw; /* container query width */
+            margin-bottom: 2cqw;
+        }
+
+        .card-container p {
+            font-size: 4cqw; /* container query width */
+            line-height: 1.5;
+        }
+
+        .card-container .emoji {
+            font-size: 12cqw; /* container query width */
+            margin-bottom: 2cqw;
+        }
+
+        /* Units reference table */
+        .units-table {
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            overflow-x: auto;
+        }
+
+        .units-table h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        th {
+            background: #2a2a2a;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: #2a2a2a;
+        }
+
+        .unit-code {
+            background: #667eea;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+
+        /* Advanced example */
+        .advanced-example {
+            background: #1a1a1a;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .advanced-example h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .fluid-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .fluid-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .fluid-card {
+            container-type: inline-size;
+        }
+
+        .fluid-card-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 4cqw;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .fluid-card-content .icon {
+            font-size: 15cqw;
+            margin-bottom: 2cqw;
+        }
+
+        .fluid-card-content h4 {
+            font-size: 6cqw;
+            margin-bottom: 2cqw;
+        }
+
+        .fluid-card-content p {
+            font-size: 3.5cqw;
+        }
+
+        .hint {
+            background: #2a2a2a;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 2rem;
+            border: 2px dashed #667eea;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .code-example {
+            background: #2a2a2a;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin-top: 1rem;
+            overflow-x: auto;
+        }
+
+        .code-example code {
+            color: #4ade80;
+        }
+
+        .status-display {
+            background: #2a2a2a;
+            padding: 0.8rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .status-display strong {
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🎯 Container Query Units (cqw, cqh, cqi, cqb)</h1>
+        <p>Unidades CSS que se escalan con el contenedor, no con el viewport</p>
+    </header>
+
+    <div class="hint">
+        ↔️ <strong>Arrastra las esquinas de los contenedores punteados</strong> para ver la diferencia ↔️
+    </div>
+
+    <!-- Units Reference Table -->
+    <div class="units-table">
+        <h3>📚 Tabla de Unidades</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Unidad</th>
+                    <th>Qué mide</th>
+                    <th>Equivale a</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="unit-code">cqw</span></td>
+                    <td>Container Query Width</td>
+                    <td>1% del ancho del contenedor</td>
+                </tr>
+                <tr>
+                    <td><span class="unit-code">cqh</span></td>
+                    <td>Container Query Height</td>
+                    <td>1% del alto del contenedor</td>
+                </tr>
+                <tr>
+                    <td><span class="unit-code">cqi</span></td>
+                    <td>Container Query Inline</td>
+                    <td>1% del eje inline (ancho en horizontal)</td>
+                </tr>
+                <tr>
+                    <td><span class="unit-code">cqb</span></td>
+                    <td>Container Query Block</td>
+                    <td>1% del eje block (alto en horizontal)</td>
+                </tr>
+                <tr>
+                    <td><span class="unit-code">cqmin</span></td>
+                    <td>Container Query Min</td>
+                    <td>El menor entre cqi y cqb</td>
+                </tr>
+                <tr>
+                    <td><span class="unit-code">cqmax</span></td>
+                    <td>Container Query Max</td>
+                    <td>El mayor entre cqi y cqb</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="intro">
+        <h2>🔍 La Diferencia</h2>
+        <p><strong>vw/vh:</strong> Se basan en el tamaño de la PANTALLA (viewport) → Todo el texto cambia igual sin importar dónde esté</p>
+        <p><strong>cqw/cqh:</strong> Se basan en el tamaño del CONTENEDOR → El texto se adapta al espacio disponible del componente</p>
+    </div>
+
+    <!-- Comparison Grid -->
+    <div class="comparison-grid">
+        <!-- VIEWPORT UNITS -->
+        <div class="demo-section viewport">
+            <h3>🔴 Con Viewport Units (vw)</h3>
+            <p style="font-size: 0.9rem; margin-bottom: 1rem; opacity: 0.9;">
+                Usa <code style="background: rgba(0,0,0,0.3); padding: 0.2rem 0.4rem; border-radius: 3px;">vw</code> 
+                - se basa en el ancho de la PANTALLA
+            </p>
+            
+            <div class="resizable-wrapper">
+                <div class="resize-label">Arrástralo →</div>
+                <div class="card-viewport">
+                    <div class="emoji">🎨</div>
+                    <h4>Título</h4>
+                    <p>Este texto usa vw. Aunque cambies el tamaño del contenedor, el texto NO cambia porque está basado en el viewport.</p>
+                </div>
+                <div class="status-display">
+                    <strong>Ancho del contenedor:</strong> <span id="viewport-width">0</span>px<br>
+                    <strong>Tamaño de fuente:</strong> Siempre 3vw (basado en pantalla)
+                </div>
+            </div>
+
+            <div class="code-example">
+                <code>
+.card {<br>
+&nbsp;&nbsp;font-size: 3vw; /* 3% de la PANTALLA */<br>
+&nbsp;&nbsp;padding: 2vw;<br>
+}
+                </code>
+            </div>
+        </div>
+
+        <!-- CONTAINER QUERY UNITS -->
+        <div class="demo-section container">
+            <h3>🟢 Con Container Query Units (cqw)</h3>
+            <p style="font-size: 0.9rem; margin-bottom: 1rem; opacity: 0.9;">
+                Usa <code style="background: rgba(0,0,0,0.3); padding: 0.2rem 0.4rem; border-radius: 3px;">cqw</code> 
+                - se basa en el ancho del CONTENEDOR
+            </p>
+            
+            <div class="resizable-wrapper">
+                <div class="resize-label">Arrástralo →</div>
+                <div class="container-parent">
+                    <div class="card-container">
+                        <div class="emoji">✨</div>
+                        <h4>Título</h4>
+                        <p>Este texto usa cqw. Se escala perfectamente con el contenedor. ¡Arrástrame y verás!</p>
+                    </div>
+                </div>
+                <div class="status-display">
+                    <strong>Ancho del contenedor:</strong> <span id="container-width">0</span>px<br>
+                    <strong>Tamaño de fuente:</strong> 8cqw (basado en contenedor)
+                </div>
+            </div>
+
+            <div class="code-example">
+                <code>
+.container {<br>
+&nbsp;&nbsp;container-type: inline-size;<br>
+}<br>
+.card {<br>
+&nbsp;&nbsp;font-size: 8cqw; /* 8% del CONTENEDOR */<br>
+&nbsp;&nbsp;padding: 5cqw;<br>
+}
+                </code>
+            </div>
+        </div>
+    </div>
+
+    <!-- Advanced Example -->
+    <div class="advanced-example">
+        <h3>💎 Ejemplo Avanzado: Grid Fluido</h3>
+        <p style="margin-bottom: 1rem; opacity: 0.9;">
+            Estas 3 tarjetas usan <code style="background: rgba(0,0,0,0.3); padding: 0.2rem 0.4rem; border-radius: 3px;">cqw</code> 
+            para su tipografía. Cada una se adapta a su propio espacio, creando una armonía visual perfecta.
+        </p>
+
+        <div class="fluid-grid">
+            <div class="fluid-card">
+                <div class="fluid-card-content">
+                    <div class="icon">🎯</div>
+                    <h4>Target</h4>
+                    <p>Texto fluido</p>
+                </div>
+            </div>
+
+            <div class="fluid-card">
+                <div class="fluid-card-content">
+                    <div class="icon">🚀</div>
+                    <h4>Rocket</h4>
+                    <p>Texto fluido</p>
+                </div>
+            </div>
+
+            <div class="fluid-card">
+                <div class="fluid-card-content">
+                    <div class="icon">⭐</div>
+                    <h4>Star</h4>
+                    <p>Texto fluido</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="code-example" style="margin-top: 1rem;">
+            <code>
+.fluid-card {<br>
+&nbsp;&nbsp;container-type: inline-size;<br>
+}<br>
+.icon {<br>
+&nbsp;&nbsp;font-size: 15cqw; /* Se escala con cada tarjeta */<br>
+}<br>
+.title {<br>
+&nbsp;&nbsp;font-size: 6cqw;<br>
+}<br>
+.text {<br>
+&nbsp;&nbsp;font-size: 3.5cqw;<br>
+}
+            </code>
+        </div>
+    </div>
+
+    <script>
+        // Observar el contenedor viewport
+        const viewportWrapper = document.querySelectorAll('.resizable-wrapper')[0];
+        const viewportWidthSpan = document.getElementById('viewport-width');
+
+        const viewportObserver = new ResizeObserver(entries => {
+            for (let entry of entries) {
+                const width = Math.round(entry.contentRect.width);
+                viewportWidthSpan.textContent = width;
+            }
+        });
+        viewportObserver.observe(viewportWrapper);
+
+        // Observar el contenedor container
+        const containerWrapper = document.querySelectorAll('.resizable-wrapper')[1];
+        const containerWidthSpan = document.getElementById('container-width');
+
+        const containerObserver = new ResizeObserver(entries => {
+            for (let entry of entries) {
+                const width = Math.round(entry.contentRect.width);
+                containerWidthSpan.textContent = width;
+            }
+        });
+        containerObserver.observe(containerWrapper);
+
+        // Alert inicial
+        setTimeout(() => {
+            alert('🎯 EXPERIMENT:\n\n' +
+                  '1️⃣ Arrasta ambos contenedores por la esquina\n\n' +
+                  '🔴 IZQUIERDA (vw):\n' +
+                  '   El texto NO cambia de tamaño\n' +
+                  '   (está atado al viewport)\n\n' +
+                  '🟢 DERECHA (cqw):\n' +
+                  '   El texto SÍ cambia de tamaño\n' +
+                  '   (está atado al contenedor)\n\n' +
+                  '¡Esta es la MAGIA de container query units! ✨');
+        }, 1000);
+    </script>
+</body>
+</html>
